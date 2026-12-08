@@ -30,4 +30,16 @@ test("Super Admin dapat masuk dengan kredensial awal", async ({ page }) => {
   await page.getByRole("button", { name: "Masuk" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByText("Sesi aktif dengan")).toBeVisible();
+
+  await page.getByRole("link", { name: "Pengaturan sistem" }).click();
+  await expect(page.getByRole("heading", { name: "Konfigurasi", exact: true })).toBeVisible();
+  await page.getByLabel("Kunci konfigurasi").fill("service.rate");
+  await page.getByLabel("Nilai (format JSON)").fill("bukan json");
+  await page.getByRole("button", { name: "Simpan versi" }).click();
+  await expect(page.getByText("Nilai harus berupa JSON yang valid.", { exact: true })).toBeVisible();
+});
+
+test("halaman konfigurasi mengarahkan pengguna yang belum masuk", async ({ page }) => {
+  await page.goto("/dashboard/configuration");
+  await expect(page).toHaveURL(/\/sign-in\?next=/);
 });

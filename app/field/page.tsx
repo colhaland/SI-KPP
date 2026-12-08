@@ -3,8 +3,6 @@ import { getCurrentSession } from "../../server/auth/session";
 import { requirePermission } from "../../server/rbac/require-permission";
 import { signOutAction } from "../../modules/auth/actions";
 
-export const instant = false;
-
 export default async function FieldPage() {
   const permission = await requirePermission("collection.view");
   if (!permission.ok) redirect("/sign-in");

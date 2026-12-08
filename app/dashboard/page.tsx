@@ -1,10 +1,18 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { requirePermission } from "../../server/rbac/require-permission";
 import { signOutAction } from "../../modules/auth/actions";
+import DashboardLoading from "./loading";
 
-export const instant = false;
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<DashboardLoading />}>
+      <DashboardContent />
+    </Suspense>
+  );
+}
 
-export default async function DashboardPage() {
+async function DashboardContent() {
   const permission = await requirePermission("configuration.view");
   if (!permission.ok) redirect("/sign-in");
 
@@ -18,6 +26,7 @@ export default async function DashboardPage() {
         <p className="public-label">Dashboard Pengurus</p>
         <h1>{session.user.displayName}</h1>
         <p className="session-copy">Sesi aktif dengan {session.permissions.length} permission.</p>
+        <a className="text-link" href="/dashboard/configuration">Pengaturan sistem</a>
         <form action={signOutAction}>
           <button className="primary-action sign-in-button" type="submit">Keluar</button>
         </form>

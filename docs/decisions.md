@@ -15,3 +15,11 @@
 **Alasan:** Membentuk autentikasi yang konsisten lintas Portal Warga, Aplikasi Petugas, dan Dashboard Pengurus tanpa mengandalkan role sebagai keputusan frontend.
 
 **Dampak:** Semua route dan action terlindungi selanjutnya wajib memeriksa permission di backend serta mencatat aktivitas autentikasi dan administrasi.
+
+## 2026-12-08 - Render halaman terautentikasi
+
+**Keputusan:** Menggunakan dynamic rendering standar untuk halaman yang membaca sesi, tanpa Cache Components atau partial prefetching.
+
+**Alasan:** Pembacaan cookie sesi menghasilkan `DYNAMIC_SERVER_USAGE` pada image produksi Docker ketika Cache Components aktif. Mode rendering standar membuat halaman privat berjalan per request dan lulus uji E2E di Docker.
+
+**Dampak:** Route publik tetap dapat diprerender; route Portal, Field, dan Dashboard dirender dinamis sampai strategi caching yang kompatibel dengan autentikasi sesi diuji.

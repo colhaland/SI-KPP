@@ -2,8 +2,6 @@ import { redirect } from "next/navigation";
 import { getCurrentSession } from "../../server/auth/session";
 import { signOutAction } from "../../modules/auth/actions";
 
-export const instant = false;
-
 export default async function PortalPage() {
   const session = await getCurrentSession();
   if (!session) redirect("/sign-in");
