@@ -37,9 +37,20 @@ test("Super Admin dapat masuk dengan kredensial awal", async ({ page }) => {
   await page.getByLabel("Nilai (format JSON)").fill("bukan json");
   await page.getByRole("button", { name: "Simpan versi" }).click();
   await expect(page.getByText("Nilai harus berupa JSON yang valid.", { exact: true })).toBeVisible();
+
+  await page.goto("/dashboard");
+  await page.getByRole("link", { name: "Audit aktivitas" }).click();
+  await expect(page.getByRole("heading", { name: "Audit aktivitas" })).toBeVisible();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Ekspor CSV" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("audit-logs.csv");
 });
 
-test("halaman konfigurasi mengarahkan pengguna yang belum masuk", async ({ page }) => {
+test("halaman konfigurasi dan ekspor audit menolak pengguna yang belum masuk", async ({ page, request }) => {
   await page.goto("/dashboard/configuration");
   await expect(page).toHaveURL(/\/sign-in\?next=/);
+
+  const exportResponse = await request.get("/api/audit/export");
+  expect(exportResponse.status()).toBe(401);
 });

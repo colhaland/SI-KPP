@@ -27,6 +27,9 @@ async function DashboardContent() {
         <h1>{session.user.displayName}</h1>
         <p className="session-copy">Sesi aktif dengan {session.permissions.length} permission.</p>
         <a className="text-link" href="/dashboard/configuration">Pengaturan sistem</a>
+        {session.permissions.includes("audit.view") ? (
+          <a className="text-link" href="/dashboard/audit">Audit aktivitas</a>
+        ) : null}
         <form action={signOutAction}>
           <button className="primary-action sign-in-button" type="submit">Keluar</button>
         </form>

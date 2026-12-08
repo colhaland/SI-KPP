@@ -10,6 +10,7 @@
   --color-focus: rgba(36, 107, 87, 0.32);
   --color-error: #b42318;
   --font-family-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --font-family-monospace: ui-monospace, SFMono-Regular, Menlo, monospace;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-lg: 1.125rem;
