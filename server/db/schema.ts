@@ -1,0 +1,102 @@
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from "drizzle-orm/pg-core";
+
+export const users = pgTable(
+  "users",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    accountId: varchar("account_id", { length: 64 }).notNull(),
+    displayName: varchar("display_name", { length: 120 }).notNull(),
+    passwordHash: text("password_hash"),
+    pinHash: text("pin_hash"),
+    phoneNumber: varchar("phone_number", { length: 24 }),
+    active: boolean("active").notNull().default(true),
+    lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("users_account_id_unique").on(table.accountId),
+    uniqueIndex("users_phone_number_unique").on(table.phoneNumber),
+  ],
+);
+
+export const roles = pgTable(
+  "roles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: varchar("name", { length: 80 }).notNull(),
+    active: boolean("active").notNull().default(true),
+  },
+  (table) => [uniqueIndex("roles_name_unique").on(table.name)],
+);
+
+export const permissions = pgTable(
+  "permissions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: varchar("name", { length: 120 }).notNull(),
+  },
+  (table) => [uniqueIndex("permissions_name_unique").on(table.name)],
+);
+
+export const rolePermissions = pgTable(
+  "role_permissions",
+  {
+    roleId: uuid("role_id").notNull().references(() => roles.id, { onDelete: "cascade" }),
+    permissionId: uuid("permission_id").notNull().references(() => permissions.id, { onDelete: "cascade" }),
+  },
+  (table) => [uniqueIndex("role_permissions_unique").on(table.roleId, table.permissionId)],
+);
+
+export const userRoles = pgTable(
+  "user_roles",
+  {
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    roleId: uuid("role_id").notNull().references(() => roles.id, { onDelete: "cascade" }),
+  },
+  (table) => [uniqueIndex("user_roles_unique").on(table.userId, table.roleId)],
+);
+
+export const auditLogs = pgTable(
+  "audit_logs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").references(() => users.id),
+    action: varchar("action", { length: 120 }).notNull(),
+    entityType: varchar("entity_type", { length: 120 }).notNull(),
+    entityId: varchar("entity_id", { length: 120 }),
+    beforeValue: jsonb("before_value"),
+    afterValue: jsonb("after_value"),
+    reason: text("reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("audit_logs_created_at_idx").on(table.createdAt),
+    index("audit_logs_entity_idx").on(table.entityType, table.entityId),
+  ],
+);
+
+export const settings = pgTable(
+  "settings",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    key: varchar("key", { length: 120 }).notNull(),
+    value: jsonb("value").notNull(),
+    effectiveFrom: timestamp("effective_from", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    createdBy: uuid("created_by").references(() => users.id),
+  },
+  (table) => [
+    index("settings_key_effective_from_idx").on(table.key, table.effectiveFrom),
+  ],
+);
