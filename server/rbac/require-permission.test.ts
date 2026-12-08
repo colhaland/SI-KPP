@@ -4,7 +4,7 @@ const getCurrentSession = vi.hoisted(() => vi.fn());
 
 vi.mock("../auth/session", () => ({ getCurrentSession }));
 
-import { requirePermission } from "./require-permission";
+import { requireAnyPermission, requirePermission } from "./require-permission";
 
 describe("requirePermission", () => {
   beforeEach(() => {
@@ -41,6 +41,18 @@ describe("requirePermission", () => {
     await expect(requirePermission("audit.view")).resolves.toEqual({
       ok: true,
       userId: "audit-user",
+    });
+  });
+
+  it("allows access when any requested permission is present", async () => {
+    getCurrentSession.mockResolvedValue({
+      user: { id: "user-manager" },
+      permissions: ["user.manage"],
+    });
+
+    await expect(requireAnyPermission("configuration.view", "user.manage")).resolves.toEqual({
+      ok: true,
+      userId: "user-manager",
     });
   });
 });

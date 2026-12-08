@@ -5,6 +5,10 @@ export type PermissionResult =
   | { ok: false; error: { code: "UNAUTHENTICATED" | "FORBIDDEN"; message: string } };
 
 export async function requirePermission(permission: string): Promise<PermissionResult> {
+  return requireAnyPermission(permission);
+}
+
+export async function requireAnyPermission(...requestedPermissions: string[]): Promise<PermissionResult> {
   const session = await getCurrentSession();
   if (!session) {
     return {
@@ -12,7 +16,7 @@ export async function requirePermission(permission: string): Promise<PermissionR
       error: { code: "UNAUTHENTICATED", message: "Sesi masuk tidak ditemukan atau telah berakhir." },
     };
   }
-  if (!session.permissions.includes(permission)) {
+  if (!requestedPermissions.some((permission) => session.permissions.includes(permission))) {
     return {
       ok: false,
       error: { code: "FORBIDDEN", message: "Anda tidak memiliki akses untuk melakukan tindakan ini." },

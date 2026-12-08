@@ -41,6 +41,11 @@ test("Super Admin dapat masuk dengan kredensial awal", async ({ page }) => {
   const superAdminUser = page.locator(".role-card").filter({
     has: page.getByText(accountId!, { exact: true }),
   });
+  await superAdminUser.getByRole("button", { name: "Nonaktifkan akun" }).click();
+  await expect(
+    superAdminUser.getByText("Anda tidak dapat menonaktifkan akun sendiri.", { exact: true }),
+  ).toBeVisible();
+  await expect(superAdminUser.getByText("Aktif", { exact: true })).toBeVisible();
   await superAdminUser.getByLabel("Super Admin").uncheck();
   await superAdminUser.getByRole("button", { name: "Simpan role" }).click();
   await expect(

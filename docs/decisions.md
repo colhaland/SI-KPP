@@ -34,8 +34,8 @@
 
 ## 2026-12-08 - Menjaga administrator role terakhir
 
-**Keputusan:** Perubahan assignment permission role atau penugasan role ke pengguna ditolak jika akan menghilangkan seluruh pengguna aktif yang memiliki permission `role.manage`. Pemeriksaan dan perubahan assignment dijalankan dalam transaksi yang diserialisasi dengan advisory lock yang sama.
+**Keputusan:** Perubahan assignment permission role, penugasan role ke pengguna, atau penonaktifan akun ditolak jika akan menghilangkan seluruh pengguna aktif yang memiliki permission `role.manage`. Pemeriksaan dan perubahan assignment dijalankan dalam transaksi yang diserialisasi dengan advisory lock yang sama. Pengguna tidak dapat menonaktifkan akunnya sendiri.
 
 **Alasan:** Mencegah perubahan akses yang tidak dapat dipulihkan melalui antarmuka manajemen role.
 
-**Dampak:** Setidaknya satu pengguna aktif harus tetap memiliki `role.manage`; perubahan yang melanggar aturan ini tidak disimpan dan tidak menghasilkan audit perubahan. Pengelolaan role pengguna mensyaratkan permission `user.manage` dan `role.manage`.
+**Dampak:** Setidaknya satu pengguna aktif harus tetap memiliki `role.manage`; perubahan yang melanggar aturan ini tidak disimpan dan tidak menghasilkan audit perubahan. Penonaktifan juga mencabut seluruh sesi aktif pengguna. Pengelolaan role pengguna mensyaratkan permission `user.manage` dan `role.manage`.

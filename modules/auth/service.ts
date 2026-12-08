@@ -17,7 +17,15 @@ export type AuthResult =
   | { ok: false; error: { code: string; message: string } };
 
 function destinationForPermissions(permissionNames: string[]) {
-  if (permissionNames.includes("configuration.view") || permissionNames.includes("report.export")) {
+  const dashboardPermissions = [
+    "configuration.view",
+    "report.export",
+    "audit.view",
+    "role.manage",
+    "permission.manage",
+    "user.manage",
+  ];
+  if (dashboardPermissions.some((permission) => permissionNames.includes(permission))) {
     return "/dashboard" as const;
   }
   if (permissionNames.includes("collection.create") || permissionNames.includes("collection.view")) {

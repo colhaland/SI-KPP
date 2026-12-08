@@ -4,7 +4,10 @@ import { roles, userRoles, users } from "../../server/db/schema";
 
 const pageSize = 25;
 
-export async function getUserManagementData(filters: { query: string; page: number }) {
+export async function getUserManagementData(
+  filters: { query: string; page: number },
+  includeRoleAssignments: boolean,
+) {
   const whereCondition: SQL | undefined = filters.query
     ? or(
         ilike(users.displayName, `%${filters.query}%`),
@@ -32,14 +35,16 @@ export async function getUserManagementData(filters: { query: string; page: numb
         .offset((currentPage - 1) * pageSize);
       return { rows, total: totalUsers, page: currentPage, pageCount };
     }),
-    db
-      .select({ id: roles.id, name: roles.name, active: roles.active })
-      .from(roles)
-      .orderBy(asc(roles.name)),
+    includeRoleAssignments
+      ? db
+          .select({ id: roles.id, name: roles.name, active: roles.active })
+          .from(roles)
+          .orderBy(asc(roles.name))
+      : Promise.resolve([] as { id: string; name: string; active: boolean }[]),
   ]);
 
   const userIds = userRows.map((user) => user.id);
-  const assignments = userIds.length
+  const assignments = includeRoleAssignments && userIds.length
     ? await db
         .select({ userId: userRoles.userId, roleId: userRoles.roleId })
         .from(userRoles)

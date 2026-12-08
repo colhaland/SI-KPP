@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { requirePermission } from "../../server/rbac/require-permission";
-import { updateUserRolesSchema } from "./schema";
-import { updateUserRoles } from "./service";
+import { updateUserRolesSchema, updateUserStatusSchema } from "./schema";
+import { updateUserRoles, updateUserStatus } from "./service";
 
 export type UserManagementActionResult =
   | { ok: true; data?: { changed: boolean } }
@@ -11,6 +11,24 @@ export type UserManagementActionResult =
 
 function getValidationError(message: string): UserManagementActionResult {
   return { ok: false, error: { code: "VALIDATION_ERROR", message } };
+}
+
+export async function updateUserStatusAction(formData: FormData): Promise<UserManagementActionResult> {
+  const access = await requirePermission("user.manage");
+  if (!access.ok) return { ok: false, error: access.error };
+
+  const parsed = updateUserStatusSchema.safeParse({
+    userId: formData.get("userId"),
+    active: formData.get("active"),
+    reason: formData.get("reason") ?? "",
+  });
+  if (!parsed.success) {
+    return getValidationError(parsed.error.issues[0]?.message ?? "Status akun tidak valid.");
+  }
+
+  const result = await updateUserStatus(parsed.data, access.userId);
+  if (result.ok && result.data?.changed) revalidatePath("/dashboard/users");
+  return result;
 }
 
 export async function updateUserRolesAction(formData: FormData): Promise<UserManagementActionResult> {

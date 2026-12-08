@@ -2,6 +2,7 @@ import { requirePermission } from "../../../server/rbac/require-permission";
 import { getUserManagementData } from "../../../modules/user-management/queries";
 import { userSearchSchema } from "../../../modules/user-management/schema";
 import { UserRoleForm } from "../../../modules/user-management/user-role-form";
+import { UserStatusForm } from "../../../modules/user-management/user-status-form";
 
 type UserSearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -21,12 +22,12 @@ export default async function UsersPage({ searchParams }: { searchParams: UserSe
     requirePermission("user.manage"),
     requirePermission("role.manage"),
   ]);
-  if (!userAccess.ok || !roleAccess.ok) {
+  if (!userAccess.ok) {
     return (
       <main className="session-shell">
         <section className="session-card">
           <h1>Akses tidak tersedia</h1>
-          <p className="session-copy">Pengelolaan penugasan pengguna memerlukan permission user.manage dan role.manage.</p>
+          <p className="session-copy">Akun Anda tidak memiliki permission user.manage.</p>
         </section>
       </main>
     );
@@ -49,7 +50,7 @@ export default async function UsersPage({ searchParams }: { searchParams: UserSe
   }
 
   const filters = parsedFilters.data;
-  const { users, roles, total, page, pageCount } = await getUserManagementData(filters);
+  const { users, roles, total, page, pageCount } = await getUserManagementData(filters, roleAccess.ok);
 
   return (
     <main className="access-control-shell">
@@ -101,11 +102,16 @@ export default async function UsersPage({ searchParams }: { searchParams: UserSe
                     {user.active ? "Aktif" : "Nonaktif"}
                   </span>
                 </header>
-                <UserRoleForm
-                  userId={user.id}
-                  roles={roles}
-                  assignedRoleIds={user.roleIds}
-                />
+                <UserStatusForm userId={user.id} active={user.active} />
+                {roleAccess.ok ? (
+                  <UserRoleForm
+                    userId={user.id}
+                    roles={roles}
+                    assignedRoleIds={user.roleIds}
+                  />
+                ) : (
+                  <p className="field-help">Penugasan role memerlukan permission role.manage.</p>
+                )}
               </article>
             ))}
           </div>

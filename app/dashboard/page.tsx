@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { requirePermission } from "../../server/rbac/require-permission";
+import { requireAnyPermission } from "../../server/rbac/require-permission";
 import { signOutAction } from "../../modules/auth/actions";
 import DashboardLoading from "./loading";
 
@@ -13,7 +13,14 @@ export default function DashboardPage() {
 }
 
 async function DashboardContent() {
-  const permission = await requirePermission("configuration.view");
+  const permission = await requireAnyPermission(
+    "configuration.view",
+    "report.export",
+    "audit.view",
+    "role.manage",
+    "permission.manage",
+    "user.manage",
+  );
   if (!permission.ok) redirect("/sign-in");
 
   const { getCurrentSession } = await import("../../server/auth/session");
@@ -26,14 +33,16 @@ async function DashboardContent() {
         <p className="public-label">Dashboard Pengurus</p>
         <h1>{session.user.displayName}</h1>
         <p className="session-copy">Sesi aktif dengan {session.permissions.length} permission.</p>
-        <a className="text-link" href="/dashboard/configuration">Pengaturan sistem</a>
+        {session.permissions.includes("configuration.view") ? (
+          <a className="text-link" href="/dashboard/configuration">Pengaturan sistem</a>
+        ) : null}
         {session.permissions.includes("audit.view") ? (
           <a className="text-link" href="/dashboard/audit">Audit aktivitas</a>
         ) : null}
         {session.permissions.includes("role.manage") || session.permissions.includes("permission.manage") ? (
           <a className="text-link" href="/dashboard/access-control">Role dan permission</a>
         ) : null}
-        {session.permissions.includes("user.manage") && session.permissions.includes("role.manage") ? (
+        {session.permissions.includes("user.manage") ? (
           <a className="text-link" href="/dashboard/users">Pengguna</a>
         ) : null}
         <form action={signOutAction}>

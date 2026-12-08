@@ -5,6 +5,12 @@ export const userSearchSchema = z.object({
   page: z.coerce.number().int().min(1, "Halaman tidak valid.").default(1),
 });
 
+export const updateUserStatusSchema = z.object({
+  userId: z.string().uuid("Akun tidak valid."),
+  active: z.enum(["true", "false"]).transform((value) => value === "true"),
+  reason: z.string().trim().max(500, "Alasan maksimal 500 karakter.").default(""),
+});
+
 export const updateUserRolesSchema = z
   .object({
     userId: z.string().uuid("Akun tidak valid."),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { updateUserRolesSchema } from "./schema";
+import { updateUserRolesSchema, updateUserStatusSchema } from "./schema";
 
 describe("user role assignment schema", () => {
   it("accepts unique role assignments and normalizes the reason", () => {
@@ -25,6 +25,21 @@ describe("user role assignment schema", () => {
       updateUserRolesSchema.safeParse({
         userId: "3d463a68-7853-4f4a-9b35-630f3c6b5d46",
         roleIds: [roleId, roleId],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("parses account activation state and rejects arbitrary status values", () => {
+    expect(
+      updateUserStatusSchema.parse({
+        userId: "3d463a68-7853-4f4a-9b35-630f3c6b5d46",
+        active: "false",
+      }).active,
+    ).toBe(false);
+    expect(
+      updateUserStatusSchema.safeParse({
+        userId: "3d463a68-7853-4f4a-9b35-630f3c6b5d46",
+        active: "inactive",
       }).success,
     ).toBe(false);
   });
