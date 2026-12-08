@@ -1,8 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { revokeCurrentSession } from "../../server/auth/session";
+import { setCredentialResetCookie } from "../../server/auth/credential-reset";
 import { requirePermission } from "../../server/rbac/require-permission";
+import { startCredentialResetSchema } from "../auth/credential-reset-schema";
 import { updateUserRolesSchema, updateUserStatusSchema } from "./schema";
+import { startCredentialReset } from "./credential-reset-service";
 import { updateUserRoles, updateUserStatus } from "./service";
 
 export type UserManagementActionResult =
@@ -51,4 +56,28 @@ export async function updateUserRolesAction(formData: FormData): Promise<UserMan
   const result = await updateUserRoles(parsed.data, userAccess.userId);
   if (result.ok && result.data?.changed) revalidatePath("/dashboard/users");
   return result;
+}
+
+export async function startCredentialResetAction(
+  _previousState: UserManagementActionResult,
+  formData: FormData,
+): Promise<UserManagementActionResult> {
+  const access = await requirePermission("user.manage");
+  if (!access.ok) return { ok: false, error: access.error };
+
+  const parsed = startCredentialResetSchema.safeParse({
+    userId: formData.get("userId"),
+    identityVerified: formData.get("identityVerified"),
+    reason: formData.get("reason") ?? "",
+  });
+  if (!parsed.success) {
+    return getValidationError(parsed.error.issues[0]?.message ?? "Permintaan reset tidak valid.");
+  }
+
+  const result = await startCredentialReset(parsed.data, access.userId);
+  if (!result.ok) return result;
+
+  await setCredentialResetCookie(result.data.token, result.data.expiresAt);
+  await revokeCurrentSession();
+  redirect("/credential-reset");
 }

@@ -64,7 +64,11 @@ export async function signIn(input: SignInInput): Promise<AuthResult> {
     .limit(1);
 
   let credentialValid = false;
-  if (user?.active) {
+  if (
+    user?.active &&
+    !(user.credentialResetTokenHash && user.credentialResetExpiresAt &&
+      user.credentialResetExpiresAt > new Date())
+  ) {
     credentialValid = user.pinHash
       ? await argon2.verify(user.pinHash, input.credential)
       : user.passwordHash

@@ -46,6 +46,16 @@ test("Super Admin dapat masuk dengan kredensial awal", async ({ page }) => {
     superAdminUser.getByText("Anda tidak dapat menonaktifkan akun sendiri.", { exact: true }),
   ).toBeVisible();
   await expect(superAdminUser.getByText("Aktif", { exact: true })).toBeVisible();
+  await superAdminUser
+    .getByLabel("Saya telah memverifikasi identitas pengguna secara langsung.")
+    .check();
+  await superAdminUser.getByRole("button", { name: "Mulai reset PIN/password" }).click();
+  await expect(
+    superAdminUser.getByText(
+      "Reset kredensial harus dimulai oleh admin lain yang berwenang.",
+      { exact: true },
+    ),
+  ).toBeVisible();
   await superAdminUser.getByLabel("Super Admin").uncheck();
   await superAdminUser.getByRole("button", { name: "Simpan role" }).click();
   await expect(
@@ -140,6 +150,10 @@ test("Super Admin dapat masuk dengan kredensial awal", async ({ page }) => {
 });
 
 test("halaman konfigurasi dan ekspor audit menolak pengguna yang belum masuk", async ({ page, request }) => {
+  await page.goto("/credential-reset");
+  await expect(page.getByRole("heading", { name: "Sesi reset tidak tersedia" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Kembali ke halaman masuk" })).toBeVisible();
+
   await page.goto("/dashboard/configuration");
   await expect(page).toHaveURL(/\/sign-in\?next=/);
   await page.goto("/dashboard/access-control");

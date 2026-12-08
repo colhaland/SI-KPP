@@ -1,6 +1,7 @@
 import { requirePermission } from "../../../server/rbac/require-permission";
 import { getUserManagementData } from "../../../modules/user-management/queries";
 import { userSearchSchema } from "../../../modules/user-management/schema";
+import { CredentialResetStartForm } from "../../../modules/user-management/credential-reset-start-form";
 import { UserRoleForm } from "../../../modules/user-management/user-role-form";
 import { UserStatusForm } from "../../../modules/user-management/user-status-form";
 
@@ -103,6 +104,7 @@ export default async function UsersPage({ searchParams }: { searchParams: UserSe
                   </span>
                 </header>
                 <UserStatusForm userId={user.id} active={user.active} />
+                <CredentialResetStartForm userId={user.id} />
                 {roleAccess.ok ? (
                   <UserRoleForm
                     userId={user.id}

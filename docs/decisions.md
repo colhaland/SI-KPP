@@ -39,3 +39,11 @@
 **Alasan:** Mencegah perubahan akses yang tidak dapat dipulihkan melalui antarmuka manajemen role.
 
 **Dampak:** Setidaknya satu pengguna aktif harus tetap memiliki `role.manage`; perubahan yang melanggar aturan ini tidak disimpan dan tidak menghasilkan audit perubahan. Penonaktifan juga mencabut seluruh sesi aktif pengguna. Pengelolaan role pengguna mensyaratkan permission `user.manage` dan `role.manage`.
+
+## 2026-12-08 - Serah terima reset kredensial secara langsung
+
+**Keputusan:** Admin yang memiliki `user.manage` mengonfirmasi verifikasi identitas secara langsung, lalu menyerahkan perangkat kepada pengguna untuk membuat PIN atau password baru. Token reset acak disimpan dalam bentuk hash di database, berlaku selama 15 menit, hanya dapat digunakan sekali, dan dikirim melalui cookie HttpOnly dengan cakupan route reset. Seluruh sesi akun dicabut saat reset dimulai.
+
+**Alasan:** Alur ini mengikuti pemulihan akun pada README tanpa email atau OTP dan mencegah admin mengetahui kredensial baru.
+
+**Dampak:** Login akun diblokir selama reset aktif. Penyelesaian mencatat audit tanpa token atau nilai kredensial dan mengarahkan pengguna ke halaman masuk.

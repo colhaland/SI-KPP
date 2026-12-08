@@ -55,7 +55,13 @@ export async function getCurrentSession() {
   if (!session) return null;
 
   const [user] = await db.select().from(users).where(eq(users.id, session.userId)).limit(1);
-  if (!user?.active) return null;
+  if (
+    !user?.active ||
+    (user.credentialResetTokenHash && user.credentialResetExpiresAt &&
+      user.credentialResetExpiresAt > new Date())
+  ) {
+    return null;
+  }
 
   const permissionRows = await db
     .select({ name: permissions.name })

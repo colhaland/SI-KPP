@@ -21,12 +21,15 @@ export const users = pgTable(
     pinHash: text("pin_hash"),
     phoneNumber: varchar("phone_number", { length: 24 }),
     active: boolean("active").notNull().default(true),
+    credentialResetTokenHash: varchar("credential_reset_token_hash", { length: 64 }),
+    credentialResetExpiresAt: timestamp("credential_reset_expires_at", { withTimezone: true }),
     lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex("users_account_id_unique").on(table.accountId),
     uniqueIndex("users_phone_number_unique").on(table.phoneNumber),
+    uniqueIndex("users_credential_reset_token_hash_unique").on(table.credentialResetTokenHash),
   ],
 );
 
