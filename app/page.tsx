@@ -7,6 +7,9 @@ export default function Home() {
         <p className="public-copy">
           Administrasi, operasional lapangan, pelayanan warga, dan pengawasan dalam satu ekosistem.
         </p>
+        <a className="primary-action" href="/sign-in">
+          Masuk ke SI-KPP
+        </a>
       </section>
     </main>
   );

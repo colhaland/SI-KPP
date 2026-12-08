@@ -81,6 +81,103 @@ body {
   outline-offset: 3px;
 }
 
+.sign-in-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+}
+
+.sign-in-card {
+  width: min(26rem, 100%);
+  padding: var(--space-10);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-subtle);
+}
+
+.sign-in-card h1 {
+  margin: 0 0 var(--space-8);
+  font-size: 2.25rem;
+  letter-spacing: -0.03em;
+}
+
+.sign-in-form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.sign-in-form label {
+  margin-top: var(--space-2, 0.5rem);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.sign-in-form input {
+  width: 100%;
+  min-height: 48px;
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  padding: 0 var(--space-4, 1rem);
+  font: inherit;
+}
+
+.sign-in-form input:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.form-error {
+  margin: var(--space-2, 0.5rem) 0 0;
+  color: #b42318;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.sign-in-button {
+  width: 100%;
+  margin-top: var(--space-5);
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.sign-in-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.session-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+}
+
+.session-card {
+  width: min(32rem, 100%);
+  padding: var(--space-10);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-subtle);
+}
+
+.session-card h1 {
+  margin: 0;
+  font-size: 2.25rem;
+  letter-spacing: -0.03em;
+}
+
+.session-copy {
+  color: var(--color-muted);
+  margin: var(--space-5) 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition-duration: 0.01ms !important;

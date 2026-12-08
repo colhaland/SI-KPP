@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
+import * as argon2 from "argon2";
 import { db } from "./client";
-import { permissions, rolePermissions, roles } from "./schema";
+import { permissions, rolePermissions, roles, userRoles, users } from "./schema";
 import { initialPermissions, initialRoles } from "./seed-data";
 
 async function main() {
@@ -22,6 +23,34 @@ async function main() {
         .insert(rolePermissions)
         .values({ roleId: superAdmin.id, permissionId: permission.id })
         .onConflictDoNothing();
+    }
+  }
+
+  const accountId = process.env.SUPER_ADMIN_ACCOUNT_ID;
+  const password = process.env.SUPER_ADMIN_PASSWORD;
+  if (accountId && password) {
+    const [existingAdmin] = await db
+      .select()
+      .from(users)
+      .where(sql`${users.accountId} = ${accountId}`);
+    if (!existingAdmin) {
+      const passwordHash = await argon2.hash(password);
+      await db.insert(users).values({
+        accountId,
+        displayName: "Super Admin",
+        passwordHash,
+        active: true,
+      });
+      const [adminUser] = await db
+        .select()
+        .from(users)
+        .where(sql`${users.accountId} = ${accountId}`);
+      if (superAdmin && adminUser) {
+        await db
+          .insert(userRoles)
+          .values({ userId: adminUser.id, roleId: superAdmin.id })
+          .onConflictDoNothing();
+      }
     }
   }
 

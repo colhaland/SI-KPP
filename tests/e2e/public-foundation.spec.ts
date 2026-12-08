@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 
 test("halaman publik dan health check dapat diakses", async ({ page, request }) => {
   await page.goto("/");
@@ -7,4 +8,26 @@ test("halaman publik dan health check dapat diakses", async ({ page, request }) 
   const health = await request.get("/api/health");
   expect(health.ok()).toBeTruthy();
   await expect(health.json()).resolves.toMatchObject({ status: "ok" });
+});
+
+test("halaman login universal dapat diakses", async ({ page }) => {
+  await page.goto("/sign-in");
+  await expect(page.getByRole("heading", { name: "Masuk" })).toBeVisible();
+  await expect(page.getByLabel("Identitas akun")).toBeVisible();
+  await expect(page.getByLabel("PIN atau password")).toBeVisible();
+});
+
+test("Super Admin dapat masuk dengan kredensial awal", async ({ page }) => {
+  const env = readFileSync(".env", "utf8");
+  const accountId = env.match(/^SUPER_ADMIN_ACCOUNT_ID=(.+)$/m)?.[1];
+  const password = env.match(/^SUPER_ADMIN_PASSWORD=(.+)$/m)?.[1];
+  expect(accountId).toBeTruthy();
+  expect(password).toBeTruthy();
+
+  await page.goto("/sign-in");
+  await page.getByLabel("Identitas akun").fill(accountId!);
+  await page.getByLabel("PIN atau password").fill(password!);
+  await page.getByRole("button", { name: "Masuk" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByText("Sesi aktif dengan")).toBeVisible();
 });
