@@ -31,3 +31,11 @@
 **Alasan:** Ekspor dapat berisi riwayat dalam jumlah besar dan tidak boleh menahan request atau memakai memori aplikasi untuk seluruh file.
 
 **Dampak:** Layanan app dan worker berbagi volume privat; status ekspor persisten disimpan di PostgreSQL dan unduhan mensyaratkan permission `audit.view` serta kepemilikan ekspor.
+
+## 2026-12-08 - Menjaga administrator role terakhir
+
+**Keputusan:** Perubahan assignment permission role ditolak jika akan menghilangkan seluruh pengguna aktif yang memiliki permission `role.manage`. Pemeriksaan dan perubahan assignment dijalankan dalam transaksi yang diserialisasi dengan advisory lock.
+
+**Alasan:** Mencegah perubahan akses yang tidak dapat dipulihkan melalui antarmuka manajemen role.
+
+**Dampak:** Setidaknya satu pengguna aktif harus tetap memiliki `role.manage`; perubahan yang melanggar aturan ini tidak disimpan dan tidak menghasilkan audit perubahan.

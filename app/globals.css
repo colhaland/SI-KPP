@@ -493,9 +493,204 @@ body {
   margin-top: var(--space-5);
 }
 
+.access-control-shell {
+  width: min(90rem, 100%);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 4rem);
+}
+
+.access-control-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.access-control-section {
+  min-width: 0;
+  padding: var(--space-6);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-subtle);
+}
+
+.access-control-section-header {
+  display: flex;
+  gap: var(--space-5);
+  align-items: start;
+  justify-content: space-between;
+  margin-bottom: var(--space-6);
+}
+
+.access-control-section-header h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+  letter-spacing: -0.03em;
+}
+
+.access-control-section-header .access-control-form {
+  width: min(20rem, 60%);
+}
+
+.access-control-form {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.access-control-form label,
+.role-permission-form > label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.access-control-form input,
+.role-permission-form > input:not([type="hidden"]) {
+  min-height: 44px;
+  min-width: 0;
+  padding: 0 var(--space-3);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  font: inherit;
+}
+
+.access-control-form input:focus-visible,
+.role-permission-form > input:focus-visible,
+.permission-option input:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.access-control-form .primary-action {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.access-control-form .primary-action:disabled,
+.role-permission-form .primary-action:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.role-list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.role-card {
+  min-width: 0;
+  padding: var(--space-5);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+}
+
+.role-card > header {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.role-card h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.role-status {
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.role-status-inactive {
+  color: var(--color-muted);
+}
+
+.role-permission-form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.role-permission-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.role-permission-form legend {
+  padding: 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.permission-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  max-height: 20rem;
+  overflow: auto;
+}
+
+.permission-option {
+  display: flex;
+  gap: var(--space-2);
+  align-items: start;
+  min-width: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.permission-option input {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.role-permission-list,
+.permission-catalog {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.role-permission-list li,
+.permission-catalog li {
+  padding: var(--space-3);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 760px) {
   .configuration-layout {
     grid-template-columns: 1fr;
+  }
+
+  .access-control-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .access-control-section-header {
+    flex-direction: column;
+  }
+
+  .access-control-section-header .access-control-form {
+    width: 100%;
   }
 
   .audit-filters {

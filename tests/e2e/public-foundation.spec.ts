@@ -41,6 +41,38 @@ test("Super Admin dapat masuk dengan kredensial awal", async ({ page }) => {
   await expect(page.getByText("Nilai harus berupa JSON yang valid.", { exact: true })).toBeVisible();
 
   await page.goto("/dashboard");
+  await page.getByRole("link", { name: "Role dan permission" }).click();
+  await expect(page.getByRole("heading", { name: "Role dan permission" })).toBeVisible();
+  const superAdminRole = page.locator(".role-card").filter({
+    has: page.getByRole("heading", { name: "Super Admin" }),
+  });
+  await superAdminRole.getByLabel("role.manage").uncheck();
+  await superAdminRole.getByRole("button", { name: "Simpan hak akses" }).click();
+  await expect(
+    superAdminRole.getByText(
+      "Perubahan harus mempertahankan setidaknya satu pengguna aktif dengan permission role.manage.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await page.reload();
+  const reloadedSuperAdminRole = page.locator(".role-card").filter({
+    has: page.getByRole("heading", { name: "Super Admin" }),
+  });
+  await expect(reloadedSuperAdminRole.getByLabel("role.manage")).toBeChecked();
+  await reloadedSuperAdminRole.getByRole("button", { name: "Simpan hak akses" }).click();
+  await expect(
+    reloadedSuperAdminRole.getByText("Hak akses role berhasil disimpan.", { exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Permission baru").fill("nama tidak valid");
+  await page.getByRole("button", { name: "Tambah permission" }).click();
+  await expect(
+    page.getByText(
+      "Gunakan format domain.action dengan huruf kecil, angka, titik, garis bawah, atau tanda hubung.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+
+  await page.goto("/dashboard");
   await page.getByRole("link", { name: "Audit aktivitas" }).click();
   await expect(page.getByRole("heading", { name: "Audit aktivitas" })).toBeVisible();
   await page.getByRole("button", { name: "Buat ekspor CSV" }).click();
@@ -60,6 +92,8 @@ test("Super Admin dapat masuk dengan kredensial awal", async ({ page }) => {
 
 test("halaman konfigurasi dan ekspor audit menolak pengguna yang belum masuk", async ({ page, request }) => {
   await page.goto("/dashboard/configuration");
+  await expect(page).toHaveURL(/\/sign-in\?next=/);
+  await page.goto("/dashboard/access-control");
   await expect(page).toHaveURL(/\/sign-in\?next=/);
 
   const exportResponse = await request.get("/api/audit/exports");
