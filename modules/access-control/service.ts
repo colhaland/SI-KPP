@@ -8,6 +8,7 @@ import {
   userRoles,
   users,
 } from "../../server/db/schema";
+import { RBAC_MUTATION_LOCK_KEY } from "../../server/rbac/mutation-lock";
 import type {
   CreatePermissionInput,
   CreateRoleInput,
@@ -93,7 +94,7 @@ export async function updateRolePermissions(
   userId: string,
 ): Promise<AccessControlResult> {
   return db.transaction(async (tx) => {
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('si-kpp-rbac-role-permissions'))`);
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${RBAC_MUTATION_LOCK_KEY}))`);
 
     const [role] = await tx
       .select({ id: roles.id, name: roles.name })

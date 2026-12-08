@@ -33,6 +33,50 @@ test("Super Admin dapat masuk dengan kredensial awal", async ({ page }) => {
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByText("Sesi aktif dengan")).toBeVisible();
 
+  await page.getByRole("link", { name: "Pengguna", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Pengguna", exact: true })).toBeVisible();
+  await page.getByLabel("Cari pengguna").fill(accountId!);
+  await page.getByRole("button", { name: "Cari" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/users\?query=/);
+  const superAdminUser = page.locator(".role-card").filter({
+    has: page.getByText(accountId!, { exact: true }),
+  });
+  await superAdminUser.getByLabel("Super Admin").uncheck();
+  await superAdminUser.getByRole("button", { name: "Simpan role" }).click();
+  await expect(
+    superAdminUser.getByText(
+      "Perubahan harus mempertahankan setidaknya satu pengguna aktif dengan permission role.manage.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await page.reload();
+  const reloadedSuperAdminUser = page.locator(".role-card").filter({
+    has: page.getByText(accountId!, { exact: true }),
+  });
+  await expect(reloadedSuperAdminUser.getByLabel("Super Admin")).toBeChecked();
+  await reloadedSuperAdminUser.getByLabel("Auditor/Pengawas").check();
+  await reloadedSuperAdminUser.getByRole("button", { name: "Simpan role" }).click();
+  await expect(
+    reloadedSuperAdminUser.getByText("Penugasan role berhasil disimpan.", { exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  const updatedSuperAdminUser = page.locator(".role-card").filter({
+    has: page.getByText(accountId!, { exact: true }),
+  });
+  await expect(updatedSuperAdminUser.getByLabel("Auditor/Pengawas")).toBeChecked();
+  await updatedSuperAdminUser.getByLabel("Auditor/Pengawas").uncheck();
+  await updatedSuperAdminUser.getByRole("button", { name: "Simpan role" }).click();
+  await expect(
+    updatedSuperAdminUser.getByText("Penugasan role berhasil disimpan.", { exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  const restoredSuperAdminUser = page.locator(".role-card").filter({
+    has: page.getByText(accountId!, { exact: true }),
+  });
+  await expect(restoredSuperAdminUser.getByLabel("Super Admin")).toBeChecked();
+  await expect(restoredSuperAdminUser.getByLabel("Auditor/Pengawas")).not.toBeChecked();
+
+  await page.goto("/dashboard");
   await page.getByRole("link", { name: "Pengaturan sistem" }).click();
   await expect(page.getByRole("heading", { name: "Konfigurasi", exact: true })).toBeVisible();
   await page.getByLabel("Kunci konfigurasi").fill("service.rate");
@@ -94,6 +138,8 @@ test("halaman konfigurasi dan ekspor audit menolak pengguna yang belum masuk", a
   await page.goto("/dashboard/configuration");
   await expect(page).toHaveURL(/\/sign-in\?next=/);
   await page.goto("/dashboard/access-control");
+  await expect(page).toHaveURL(/\/sign-in\?next=/);
+  await page.goto("/dashboard/users");
   await expect(page).toHaveURL(/\/sign-in\?next=/);
 
   const exportResponse = await request.get("/api/audit/exports");

@@ -33,6 +33,9 @@ async function DashboardContent() {
         {session.permissions.includes("role.manage") || session.permissions.includes("permission.manage") ? (
           <a className="text-link" href="/dashboard/access-control">Role dan permission</a>
         ) : null}
+        {session.permissions.includes("user.manage") && session.permissions.includes("role.manage") ? (
+          <a className="text-link" href="/dashboard/users">Pengguna</a>
+        ) : null}
         <form action={signOutAction}>
           <button className="primary-action sign-in-button" type="submit">Keluar</button>
         </form>
