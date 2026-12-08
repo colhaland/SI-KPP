@@ -21,3 +21,13 @@ export const auditFilterSchema = z
   });
 
 export type AuditFilters = z.infer<typeof auditFilterSchema>;
+
+export const auditExportStatusSchema = z.enum(["queued", "processing", "completed", "failed"]);
+export type AuditExportStatus = z.infer<typeof auditExportStatusSchema>;
+
+export const auditExportJobSchema = z.object({
+  exportId: z.string().uuid(),
+  filters: auditFilterSchema,
+});
+
+export type AuditExportJob = z.infer<typeof auditExportJobSchema>;

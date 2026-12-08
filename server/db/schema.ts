@@ -86,6 +86,27 @@ export const auditLogs = pgTable(
   ],
 );
 
+export const auditExports = pgTable(
+  "audit_exports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    createdBy: uuid("created_by").notNull().references(() => users.id),
+    filters: jsonb("filters").notNull(),
+    status: varchar("status", {
+      length: 20,
+      enum: ["queued", "processing", "completed", "failed"],
+    }).notNull().default("queued"),
+    fileKey: varchar("file_key", { length: 120 }),
+    errorCode: varchar("error_code", { length: 60 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("audit_exports_created_by_created_at_idx").on(table.createdBy, table.createdAt),
+    index("audit_exports_status_created_at_idx").on(table.status, table.createdAt),
+  ],
+);
+
 export const settings = pgTable(
   "settings",
   {

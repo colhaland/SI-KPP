@@ -10,7 +10,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { db } from "../../server/db/client";
-import { auditLogs, users } from "../../server/db/schema";
+import { auditExports, auditLogs, users } from "../../server/db/schema";
 import type { AuditFilters } from "./schema";
 
 const PAGE_SIZE = 50;
@@ -113,3 +113,76 @@ export async function listAuditExportBatch(filters: AuditFilters, cursor?: Audit
 }
 
 export const auditExportBatchSize = EXPORT_BATCH_SIZE;
+
+export async function createAuditExport(userId: string, filters: AuditFilters) {
+  return db.transaction(async (tx) => {
+    const [created] = await tx
+      .insert(auditExports)
+      .values({ createdBy: userId, filters })
+      .returning({
+        id: auditExports.id,
+        status: auditExports.status,
+        createdAt: auditExports.createdAt,
+      });
+
+    await tx.insert(auditLogs).values({
+      userId,
+      action: "audit.export_requested",
+      entityType: "audit_export",
+      entityId: created.id,
+      afterValue: { filters },
+    });
+    return created;
+  });
+}
+
+export async function listAuditExports(userId: string) {
+  return db
+    .select({
+      id: auditExports.id,
+      status: auditExports.status,
+      createdAt: auditExports.createdAt,
+      completedAt: auditExports.completedAt,
+    })
+    .from(auditExports)
+    .where(eq(auditExports.createdBy, userId))
+    .orderBy(desc(auditExports.createdAt))
+    .limit(10);
+}
+
+export async function getAuditExport(exportId: string, userId: string) {
+  const [exportRecord] = await db
+    .select({
+      id: auditExports.id,
+      status: auditExports.status,
+      fileKey: auditExports.fileKey,
+      errorCode: auditExports.errorCode,
+      createdAt: auditExports.createdAt,
+      completedAt: auditExports.completedAt,
+    })
+    .from(auditExports)
+    .where(and(eq(auditExports.id, exportId), eq(auditExports.createdBy, userId)))
+    .limit(1);
+  return exportRecord ?? null;
+}
+
+export async function markAuditExportProcessing(exportId: string) {
+  await db
+    .update(auditExports)
+    .set({ status: "processing", errorCode: null })
+    .where(eq(auditExports.id, exportId));
+}
+
+export async function markAuditExportCompleted(exportId: string, fileKey: string) {
+  await db
+    .update(auditExports)
+    .set({ status: "completed", fileKey, errorCode: null, completedAt: new Date() })
+    .where(eq(auditExports.id, exportId));
+}
+
+export async function markAuditExportFailed(exportId: string) {
+  await db
+    .update(auditExports)
+    .set({ status: "failed", errorCode: "EXPORT_FAILED" })
+    .where(eq(auditExports.id, exportId));
+}

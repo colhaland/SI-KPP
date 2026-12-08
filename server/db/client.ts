@@ -11,3 +11,7 @@ const queryClient = postgres(process.env.DATABASE_URL, {
 });
 
 export const db = drizzle(queryClient);
+
+export async function closeDatabaseConnection() {
+  await queryClient.end();
+}

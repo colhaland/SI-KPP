@@ -23,3 +23,11 @@
 **Alasan:** Pembacaan cookie sesi menghasilkan `DYNAMIC_SERVER_USAGE` pada image produksi Docker ketika Cache Components aktif. Mode rendering standar membuat halaman privat berjalan per request dan lulus uji E2E di Docker.
 
 **Dampak:** Route publik tetap dapat diprerender; route Portal, Field, dan Dashboard dirender dinamis sampai strategi caching yang kompatibel dengan autentikasi sesi diuji.
+
+## 2026-12-08 - Ekspor audit melalui worker
+
+**Keputusan:** Permintaan ekspor audit diproses oleh pg-boss pada layanan worker terpisah. File CSV disimpan pada volume Docker privat yang dibaca aplikasi hanya saat pengguna mengunduh ekspor miliknya.
+
+**Alasan:** Ekspor dapat berisi riwayat dalam jumlah besar dan tidak boleh menahan request atau memakai memori aplikasi untuk seluruh file.
+
+**Dampak:** Layanan app dan worker berbagi volume privat; status ekspor persisten disimpan di PostgreSQL dan unduhan mensyaratkan permission `audit.view` serta kepemilikan ekspor.

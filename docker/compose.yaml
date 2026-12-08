@@ -39,9 +39,12 @@ services:
       SESSION_SECRET: ${SESSION_SECRET:-change-me}
       SUPER_ADMIN_ACCOUNT_ID: ${SUPER_ADMIN_ACCOUNT_ID:-ADMIN001}
       SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:-change-me}
+      FILE_STORAGE_ROOT: /var/lib/si-kpp/files
       TZ: Asia/Jakarta
     ports:
       - "${APP_PORT:-3000}:3000"
+    volumes:
+      - si_kpp_files:/var/lib/si-kpp/files:ro
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -52,5 +55,23 @@ services:
       retries: 12
     restart: unless-stopped
 
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://si_kpp:${DATABASE_PASSWORD:-change-me}@db:5432/si_kpp
+      FILE_STORAGE_ROOT: /var/lib/si-kpp/files
+      TZ: Asia/Jakarta
+    command: ["./node_modules/.bin/tsx", "worker/index.ts"]
+    volumes:
+      - si_kpp_files:/var/lib/si-kpp/files
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
 volumes:
   si_kpp_db:
+  si_kpp_files:
+    name: ${FILE_STORAGE_VOLUME:-si_kpp_files}

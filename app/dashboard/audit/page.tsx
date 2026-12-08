@@ -1,6 +1,7 @@
 import { requirePermission } from "../../../server/rbac/require-permission";
-import { listAuditEntries } from "../../../modules/audit/queries";
+import { listAuditEntries, listAuditExports } from "../../../modules/audit/queries";
 import { auditFilterSchema, type AuditFilters } from "../../../modules/audit/schema";
+import { AuditExportControl } from "../../../modules/audit/audit-export-control";
 
 type AuditSearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -21,14 +22,6 @@ function pageHref(filters: AuditFilters, page: number) {
   if (filters.to) params.set("to", filters.to);
   params.set("page", String(page));
   return `/dashboard/audit?${params}`;
-}
-
-function exportHref(filters: AuditFilters) {
-  const params = new URLSearchParams();
-  if (filters.query) params.set("query", filters.query);
-  if (filters.from) params.set("from", filters.from);
-  if (filters.to) params.set("to", filters.to);
-  return `/api/audit/export?${params}`;
 }
 
 function jsonValue(value: unknown) {
@@ -67,7 +60,10 @@ export default async function AuditPage({ searchParams }: { searchParams: AuditS
   }
 
   const filters = parsed.data;
-  const result = await listAuditEntries(filters);
+  const [result, initialExports] = await Promise.all([
+    listAuditEntries(filters),
+    listAuditExports(access.userId),
+  ]);
 
   return (
     <main className="audit-shell">
@@ -100,7 +96,14 @@ export default async function AuditPage({ searchParams }: { searchParams: AuditS
         </div>
         <button className="primary-action" type="submit">Terapkan filter</button>
         <a className="secondary-action" href="/dashboard/audit">Hapus filter</a>
-        <a className="primary-action audit-export" href={exportHref(filters)}>Ekspor CSV</a>
+        <AuditExportControl
+          filters={filters}
+          initialExports={initialExports.map((item) => ({
+            ...item,
+            createdAt: item.createdAt.toISOString(),
+            completedAt: item.completedAt?.toISOString() ?? null,
+          }))}
+        />
       </form>
 
       <section aria-label="Hasil audit">

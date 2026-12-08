@@ -385,8 +385,49 @@ body {
   text-decoration: none;
 }
 
-.audit-export {
-  text-decoration: none;
+.audit-export-panel {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  min-width: 13rem;
+}
+
+.audit-export-panel button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.audit-export-message {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.audit-export-list {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.audit-export-list li {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+  font-size: var(--text-xs);
+}
+
+.audit-export-list time {
+  color: var(--color-muted);
+}
+
+.audit-export-list .text-link {
+  margin: var(--space-1) 0 0;
 }
 
 .audit-result-count,

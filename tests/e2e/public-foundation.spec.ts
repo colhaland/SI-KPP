@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 
 test("halaman publik dan health check dapat diakses", async ({ page, request }) => {
   await page.goto("/");
@@ -18,6 +19,7 @@ test("halaman login universal dapat diakses", async ({ page }) => {
 });
 
 test("Super Admin dapat masuk dengan kredensial awal", async ({ page }) => {
+  test.setTimeout(90_000);
   const env = readFileSync(".env", "utf8");
   const accountId = env.match(/^SUPER_ADMIN_ACCOUNT_ID=(.+)$/m)?.[1];
   const password = env.match(/^SUPER_ADMIN_PASSWORD=(.+)$/m)?.[1];
@@ -41,16 +43,27 @@ test("Super Admin dapat masuk dengan kredensial awal", async ({ page }) => {
   await page.goto("/dashboard");
   await page.getByRole("link", { name: "Audit aktivitas" }).click();
   await expect(page.getByRole("heading", { name: "Audit aktivitas" })).toBeVisible();
+  await page.getByRole("button", { name: "Buat ekspor CSV" }).click();
+  await expect(page.getByText("Siap diunduh").first()).toBeVisible({ timeout: 60_000 });
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Ekspor CSV" }).click();
+  await page.getByRole("link", { name: "Unduh CSV" }).first().click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe("audit-logs.csv");
+  const savedPath = await download.path();
+  expect(savedPath).toBeTruthy();
+  if (savedPath) {
+    const csv = await readFile(savedPath, "utf8");
+    expect(csv.startsWith("\uFEFF")).toBe(true);
+    expect(csv).toContain('"Pengguna"');
+  }
 });
 
 test("halaman konfigurasi dan ekspor audit menolak pengguna yang belum masuk", async ({ page, request }) => {
   await page.goto("/dashboard/configuration");
   await expect(page).toHaveURL(/\/sign-in\?next=/);
 
-  const exportResponse = await request.get("/api/audit/export");
+  const exportResponse = await request.get("/api/audit/exports");
   expect(exportResponse.status()).toBe(401);
+  const createExportResponse = await request.post("/api/audit/exports", { data: {} });
+  expect(createExportResponse.status()).toBe(401);
 });
