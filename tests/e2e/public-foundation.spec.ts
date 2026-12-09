@@ -65,6 +65,8 @@ test("warga dapat mendaftar dan status permohonan dapat diperiksa", async ({ pag
   await page.getByLabel("PIN atau password").fill("123456");
   await page.getByRole("button", { name: "Masuk" }).click();
   await expect(page).toHaveURL(/\/portal$/);
+  await page.getByRole("button", { name: "Terbitkan QR", exact: true }).click();
+  await expect(page.getByRole("img", { name: /QR Code pelanggan P-/ })).toBeVisible();
 });
 
 test("Super Admin dapat masuk dengan kredensial awal", async ({ page }) => {
@@ -82,6 +84,13 @@ test("Super Admin dapat masuk dengan kredensial awal", async ({ page }) => {
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByText("Sesi aktif dengan")).toBeVisible();
 
+  await page.goto("/field");
+  await expect(page.getByLabel("Kode hasil pemindaian QR manual")).toBeVisible();
+  await page.getByLabel("Kode hasil pemindaian QR manual").fill("SIKPP-tidak-valid");
+  await page.getByRole("button", { name: "Catat pemindaian manual" }).click();
+  await expect(page.getByText("QR pelanggan tidak valid atau telah dinonaktifkan.", { exact: true })).toBeVisible();
+
+  await page.goto("/dashboard");
   await page.getByRole("link", { name: "Pengguna", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Pengguna", exact: true })).toBeVisible();
   await page.getByLabel("Cari pengguna").fill(accountId!);

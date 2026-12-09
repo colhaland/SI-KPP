@@ -79,6 +79,37 @@ export const customers = pgTable(
   ],
 );
 
+export const customerQrTokens = pgTable(
+  "customer_qr_tokens",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    customerId: uuid("customer_id").notNull().references(() => customers.id),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull(),
+    active: boolean("active").notNull().default(true),
+    issuedAt: timestamp("issued_at", { withTimezone: true }).notNull().defaultNow(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("customer_qr_tokens_token_hash_unique").on(table.tokenHash),
+    index("customer_qr_tokens_customer_active_idx").on(table.customerId, table.active),
+  ],
+);
+
+export const customerQrScans = pgTable(
+  "customer_qr_scans",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    customerId: uuid("customer_id").references(() => customers.id),
+    officerId: uuid("officer_id").notNull().references(() => users.id),
+    result: varchar("result", { length: 20 }).notNull(),
+    scannedAt: timestamp("scanned_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("customer_qr_scans_customer_scanned_at_idx").on(table.customerId, table.scannedAt),
+    index("customer_qr_scans_officer_scanned_at_idx").on(table.officerId, table.scannedAt),
+  ],
+);
+
 export const registrations = pgTable(
   "registrations",
   {

@@ -55,3 +55,11 @@
 **Alasan:** Alur ini memenuhi pendaftaran mandiri dan mencegah persetujuan ganda, permohonan duplikat, atau akun pelanggan yang dibuat tanpa seluruh data terkait.
 
 **Dampak:** Nomor telepon unik dijaga untuk anggota dan akun. Persetujuan hanya dapat dilakukan oleh permission `member.approve`; permohonan ditolak wajib memiliki alasan. Kode pelanggan dibuat acak oleh server dan disimpan sebagai identitas unik.
+
+## 2026-12-09 - QR pelanggan berbasis token acak
+
+**Keputusan:** QR pelanggan dibuat dari token acak yang tidak memuat identitas pribadi. Hanya hash SHA-256 token yang disimpan. Token lama dapat dinonaktifkan dan diterbitkan ulang; pemindaian oleh petugas dicatat dalam tabel audit pemindaian QR. Pembuatan QR menggunakan library `qrcode` dan pemindaian kamera memakai `html5-qrcode` jika digabungkan pada antarmuka lapangan.
+
+**Alasan:** Library QR sudah ditetapkan oleh stack proyek dan pemisahan token dari identitas menjaga privasi serta memungkinkan pencabutan QR.
+
+**Dampak:** Paket `qrcode` dan `html5-qrcode` ditambahkan sebagai dependency stack yang telah disetujui. Tampilan warga hanya dapat membaca QR miliknya, sedangkan aksi QR petugas mensyaratkan permission operasional.

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { initialPermissions, initialRoles } from "../../server/db/seed-data";
 import { signInSchema } from "../../modules/auth/schema";
 import { createRegistrationSchema } from "../../modules/registration/schema";
+import { hashQrToken } from "../../lib/customer-qr";
 
 describe("seed RBAC", () => {
   it("menyediakan role awal yang dirujuk spesifikasi", () => {
@@ -37,5 +38,11 @@ describe("seed RBAC", () => {
       pin: "12ab56",
       confirmation: "12ab56",
     }).success).toBe(false);
+  });
+
+  it("menghash token QR tanpa menyimpan token mentah", () => {
+    const token = "SIKPP-uji-token-pelanggan";
+    expect(hashQrToken(token)).toMatch(/^[a-f0-9]{64}$/);
+    expect(hashQrToken(token)).not.toContain(token);
   });
 });
