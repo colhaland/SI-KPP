@@ -10,6 +10,9 @@ export default function Home() {
         <a className="primary-action" href="/sign-in">
           Masuk ke SI-KPP
         </a>
+        <a className="secondary-action" href="/register">
+          Daftar sebagai warga
+        </a>
       </section>
     </main>
   );

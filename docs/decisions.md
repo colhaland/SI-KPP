@@ -47,3 +47,11 @@
 **Alasan:** Alur ini mengikuti pemulihan akun pada README tanpa email atau OTP dan mencegah admin mengetahui kredensial baru.
 
 **Dampak:** Login akun diblokir selama reset aktif. Penyelesaian mencatat audit tanpa token atau nilai kredensial dan mengarahkan pengguna ke halaman masuk.
+
+## 2026-12-09 - Pendaftaran dan persetujuan warga
+
+**Keputusan:** Pendaftaran warga disimpan sebagai permohonan idempotent dengan PIN Argon2id, nomor telepon, nama, dan alamat. Persetujuan berjalan dalam transaksi database dan sekaligus membuat member, household, customer, akun pengguna, role `Warga/Pelanggan`, serta audit. Status dan penolakan disimpan pada permohonan.
+
+**Alasan:** Alur ini memenuhi pendaftaran mandiri dan mencegah persetujuan ganda, permohonan duplikat, atau akun pelanggan yang dibuat tanpa seluruh data terkait.
+
+**Dampak:** Nomor telepon unik dijaga untuk anggota dan akun. Persetujuan hanya dapat dilakukan oleh permission `member.approve`; permohonan ditolak wajib memiliki alasan. Kode pelanggan dibuat acak oleh server dan disimpan sebagai identitas unik.

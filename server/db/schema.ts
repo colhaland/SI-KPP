@@ -10,6 +10,7 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export const users = pgTable(
   "users",
@@ -30,6 +31,75 @@ export const users = pgTable(
     uniqueIndex("users_account_id_unique").on(table.accountId),
     uniqueIndex("users_phone_number_unique").on(table.phoneNumber),
     uniqueIndex("users_credential_reset_token_hash_unique").on(table.credentialResetTokenHash),
+  ],
+);
+
+export const members = pgTable(
+  "members",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    displayName: varchar("display_name", { length: 120 }).notNull(),
+    phoneNumber: varchar("phone_number", { length: 24 }).notNull(),
+    address: text("address").notNull(),
+    active: boolean("active").notNull().default(true),
+    userId: uuid("user_id").references(() => users.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("members_phone_number_unique").on(table.phoneNumber),
+    index("members_display_name_idx").on(table.displayName),
+  ],
+);
+
+export const households = pgTable(
+  "households",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    memberId: uuid("member_id").notNull().references(() => members.id),
+    address: text("address").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("households_member_id_idx").on(table.memberId)],
+);
+
+export const customers = pgTable(
+  "customers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    customerCode: varchar("customer_code", { length: 32 }).notNull(),
+    memberId: uuid("member_id").notNull().references(() => members.id),
+    householdId: uuid("household_id").notNull().references(() => households.id),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("customers_customer_code_unique").on(table.customerCode),
+    uniqueIndex("customers_member_id_unique").on(table.memberId),
+    uniqueIndex("customers_household_id_unique").on(table.householdId),
+  ],
+);
+
+export const registrations = pgTable(
+  "registrations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    idempotencyKey: varchar("idempotency_key", { length: 64 }).notNull(),
+    displayName: varchar("display_name", { length: 120 }).notNull(),
+    phoneNumber: varchar("phone_number", { length: 24 }).notNull(),
+    address: text("address").notNull(),
+    pinHash: text("pin_hash").notNull(),
+    status: varchar("status", { length: 20 }).notNull().default("pending"),
+    reason: text("reason"),
+    reviewedBy: uuid("reviewed_by").references(() => users.id),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("registrations_idempotency_key_unique").on(table.idempotencyKey),
+    index("registrations_status_created_at_idx").on(table.status, table.createdAt),
+    uniqueIndex("registrations_pending_phone_unique")
+      .on(table.phoneNumber)
+      .where(sql`status = 'pending'`),
   ],
 );
 

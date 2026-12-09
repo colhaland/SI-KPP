@@ -18,6 +18,55 @@ test("halaman login universal dapat diakses", async ({ page }) => {
   await expect(page.getByLabel("PIN atau password")).toBeVisible();
 });
 
+test("warga dapat mendaftar dan status permohonan dapat diperiksa", async ({ page }) => {
+  test.setTimeout(90_000);
+  const phone = `081${Date.now().toString().slice(-9)}`;
+  await page.goto("/register");
+  await expect(page.getByRole("heading", { name: "Daftar sebagai warga" })).toBeVisible();
+  await page.getByLabel("Nama lengkap").fill("Warga Uji Registrasi");
+  await page.getByLabel("Nomor telepon").first().fill(phone);
+  await page.getByLabel("Alamat rumah").fill("Jl. Pengujian Nomor 24");
+  await page.getByLabel("PIN 6 digit").fill("123456");
+  await page.getByLabel("Ulangi PIN").fill("123456");
+  await page.getByRole("button", { name: "Kirim permohonan" }).click();
+  await expect(page.getByText("Permohonan terkirim. Catat nomor telepon untuk memeriksa status.")).toBeVisible();
+  await page.reload();
+  await page.getByLabel("Nomor telepon").last().fill(phone);
+  await page.getByRole("button", { name: "Periksa" }).click();
+  await expect(page.getByText("Menunggu pemeriksaan", { exact: true })).toBeVisible();
+
+  const env = readFileSync(".env", "utf8");
+  const accountId = env.match(/^SUPER_ADMIN_ACCOUNT_ID=(.+)$/m)?.[1];
+  const password = env.match(/^SUPER_ADMIN_PASSWORD=(.+)$/m)?.[1];
+  expect(accountId).toBeTruthy();
+  expect(password).toBeTruthy();
+
+  await page.goto("/sign-in");
+  await page.getByLabel("Identitas akun").fill(accountId!);
+  await page.getByLabel("PIN atau password").fill(password!);
+  await page.getByRole("button", { name: "Masuk" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await page.getByRole("link", { name: "Permohonan pendaftaran", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Permohonan pendaftaran", exact: true })).toBeVisible();
+  const registrationCard = page.locator(".role-card").filter({
+    has: page.getByText(phone, { exact: true }),
+  });
+  await registrationCard.getByRole("button", { name: "Setujui", exact: true }).click();
+  await expect(page.getByText(
+    "Tidak ada permohonan menunggu pemeriksaan. Permohonan baru akan muncul di halaman ini.",
+    { exact: true },
+  )).toBeVisible();
+
+  await page.goto(`/register?phone=${encodeURIComponent(phone)}`);
+  await expect(page.getByText("Disetujui", { exact: true })).toBeVisible();
+
+  await page.goto("/sign-in");
+  await page.getByLabel("Identitas akun").fill(phone);
+  await page.getByLabel("PIN atau password").fill("123456");
+  await page.getByRole("button", { name: "Masuk" }).click();
+  await expect(page).toHaveURL(/\/portal$/);
+});
+
 test("Super Admin dapat masuk dengan kredensial awal", async ({ page }) => {
   test.setTimeout(90_000);
   const env = readFileSync(".env", "utf8");

@@ -20,6 +20,7 @@ async function DashboardContent() {
     "role.manage",
     "permission.manage",
     "user.manage",
+    "member.approve",
   );
   if (!permission.ok) redirect("/sign-in");
 
@@ -44,6 +45,9 @@ async function DashboardContent() {
         ) : null}
         {session.permissions.includes("user.manage") ? (
           <a className="text-link" href="/dashboard/users">Pengguna</a>
+        ) : null}
+        {session.permissions.includes("member.approve") ? (
+          <a className="text-link" href="/dashboard/registrations">Permohonan pendaftaran</a>
         ) : null}
         <form action={signOutAction}>
           <button className="primary-action sign-in-button" type="submit">Keluar</button>

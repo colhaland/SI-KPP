@@ -131,6 +131,68 @@ body {
   outline-offset: 2px;
 }
 
+.sign-in-form textarea {
+  width: 100%;
+  resize: vertical;
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  padding: var(--space-3) var(--space-4);
+  font: inherit;
+}
+
+.sign-in-form textarea:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.form-success {
+  margin: var(--space-2, 0.5rem) 0 0;
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.registration-status {
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: var(--border-hairline) solid var(--color-border);
+}
+
+.registration-status h2 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-lg);
+}
+
+.registration-status-list {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.registration-status-list li {
+  padding: var(--space-3);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.registration-status-list p {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+}
+
+.registration-review {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.registration-review-action {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
 .form-error {
   margin: var(--space-2, 0.5rem) 0 0;
   color: var(--color-error);
