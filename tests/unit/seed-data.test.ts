@@ -5,6 +5,7 @@ import { createRegistrationSchema } from "../../modules/registration/schema";
 import { hashQrToken } from "../../lib/customer-qr";
 import { createPickupSchema } from "../../modules/pickup/schema";
 import { createCollectionSchema, createWasteTariffSchema } from "../../modules/collection/schema";
+import { createBillSchema, createServiceTariffSchema } from "../../modules/bill/schema";
 
 describe("seed RBAC", () => {
   it("menyediakan role awal yang dirujuk spesifikasi", () => {
@@ -74,6 +75,21 @@ describe("seed RBAC", () => {
     expect(createWasteTariffSchema.safeParse({
       wasteTypeId: "43a1dc71-8a3c-4bd0-9c4c-9a9eb0bd9521",
       pricePerUnit: "2500",
+      effectiveFrom: "2026-12-09T08:00",
+    }).success).toBe(true);
+  });
+
+  it("memvalidasi tagihan dan tarif layanan", () => {
+    expect(createBillSchema.safeParse({
+      idempotencyKey: "bill-6e4e6a8d-7f09",
+      customerCode: "P-123456789ABC",
+      serviceTypeId: "43a1dc71-8a3c-4bd0-9c4c-9a9eb0bd9521",
+      period: "2026-12",
+      dueDate: "2026-12-10",
+    }).success).toBe(true);
+    expect(createServiceTariffSchema.safeParse({
+      serviceTypeId: "43a1dc71-8a3c-4bd0-9c4c-9a9eb0bd9521",
+      amount: "50000",
       effectiveFrom: "2026-12-09T08:00",
     }).success).toBe(true);
   });

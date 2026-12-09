@@ -714,6 +714,7 @@ body {
 }
 
 .access-control-form input,
+.access-control-form select,
 .role-permission-form > input:not([type="hidden"]) {
   min-height: 44px;
   min-width: 0;

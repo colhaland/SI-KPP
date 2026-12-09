@@ -99,6 +99,9 @@ test("Super Admin dapat masuk dengan kredensial awal", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Jenis limbah dan tarif", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Plastik", exact: true })).toBeVisible();
   await page.goto("/dashboard");
+  await page.getByRole("link", { name: "Tagihan pelanggan", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Tagihan pelanggan", exact: true })).toBeVisible();
+  await page.goto("/dashboard");
   await page.getByRole("link", { name: "Pengguna", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Pengguna", exact: true })).toBeVisible();
   await page.getByLabel("Cari pengguna").fill(accountId!);

@@ -79,3 +79,11 @@
 **Alasan:** Harga lama tidak boleh berubah oleh konfigurasi baru, dan kontribusi harus dihitung deterministik di server sebagai kuantitas dikalikan harga satuan.
 
 **Dampak:** Pengumpulan mensyaratkan permission `collection.create`; konfigurasi jenis limbah dan tarif dikelola oleh permission `waste.create` dan `waste.update`. Transaksi idempotent membuat collection dan collection_items dalam satu database transaction beserta audit.
+
+## 2026-12-09 - Tagihan layanan berbasis snapshot
+
+**Keputusan:** Jenis layanan dan status tagihan disimpan sebagai data aktif di database. Tarif layanan memakai versi effective_from dan tagihan menyimpan jumlah, nama layanan, status, periode, jatuh tempo, serta idempotency key sebagai snapshot. Pembatalan dilakukan dengan status data dan alasan audit.
+
+**Alasan:** Tarif berikutnya tidak boleh mengubah kewajiban lama, dan tagihan harus dapat dibatalkan tanpa menghapus transaksi.
+
+**Dampak:** Pembuatan layanan, tarif, dan tagihan mensyaratkan `finance.create`; pembacaan mensyaratkan `finance.view`. Riwayat tagihan ditampilkan kepada pemilik pelanggan di Portal Warga.

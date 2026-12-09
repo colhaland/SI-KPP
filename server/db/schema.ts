@@ -206,6 +206,67 @@ export const collectionItems = pgTable(
   (table) => [index("collection_items_collection_idx").on(table.collectionId)],
 );
 
+export const serviceTypes = pgTable(
+  "service_types",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: varchar("name", { length: 80 }).notNull(),
+    active: boolean("active").notNull().default(true),
+  },
+  (table) => [uniqueIndex("service_types_name_unique").on(table.name)],
+);
+
+export const serviceTariffs = pgTable(
+  "service_tariffs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    serviceTypeId: uuid("service_type_id").notNull().references(() => serviceTypes.id),
+    amount: bigint("amount", { mode: "number" }).notNull(),
+    effectiveFrom: timestamp("effective_from", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    createdBy: uuid("created_by").notNull().references(() => users.id),
+  },
+  (table) => [index("service_tariffs_active_idx").on(table.serviceTypeId, table.effectiveFrom)],
+);
+
+export const billStatuses = pgTable(
+  "bill_statuses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    code: varchar("code", { length: 40 }).notNull(),
+    name: varchar("name", { length: 40 }).notNull(),
+    active: boolean("active").notNull().default(true),
+  },
+  (table) => [
+    uniqueIndex("bill_statuses_name_unique").on(table.name),
+    uniqueIndex("bill_statuses_code_unique").on(table.code),
+  ],
+);
+
+export const bills = pgTable(
+  "bills",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    idempotencyKey: varchar("idempotency_key", { length: 64 }).notNull(),
+    customerId: uuid("customer_id").notNull().references(() => customers.id),
+    serviceTypeId: uuid("service_type_id").notNull().references(() => serviceTypes.id),
+    statusId: uuid("status_id").notNull().references(() => billStatuses.id),
+    period: varchar("period", { length: 7 }).notNull(),
+    dueDate: timestamp("due_date", { withTimezone: true }).notNull(),
+    amountSnapshot: bigint("amount_snapshot", { mode: "number" }).notNull(),
+    serviceNameSnapshot: varchar("service_name_snapshot", { length: 80 }).notNull(),
+    statusNameSnapshot: varchar("status_name_snapshot", { length: 40 }).notNull(),
+    reason: text("reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    createdBy: uuid("created_by").notNull().references(() => users.id),
+  },
+  (table) => [
+    uniqueIndex("bills_idempotency_key_unique").on(table.idempotencyKey),
+    uniqueIndex("bills_customer_service_period_unique").on(table.customerId, table.serviceTypeId, table.period),
+    index("bills_customer_created_at_idx").on(table.customerId, table.createdAt),
+  ],
+);
+
 export const registrations = pgTable(
   "registrations",
   {

@@ -5,6 +5,7 @@ import { getCustomerForMemberUser } from "../../modules/customer-qr/service";
 import { MemberQrCard } from "../../modules/customer-qr/member-qr-card";
 import { getMemberPickups } from "../../modules/pickup/service";
 import { getMemberCollections } from "../../modules/collection/service";
+import { getMemberBills } from "../../modules/bill/service";
 
 export default async function PortalPage() {
   const session = await getCurrentSession();
@@ -12,6 +13,7 @@ export default async function PortalPage() {
   const customer = await getCustomerForMemberUser(session.user.id);
   const pickupHistory = await getMemberPickups(session.user.id);
   const collectionHistory = await getMemberCollections(session.user.id);
+  const billHistory = await getMemberBills(session.user.id);
 
   return (
     <main className="session-shell">
@@ -52,6 +54,25 @@ export default async function PortalPage() {
                   <strong>Kontribusi Rp{collection.totalContribution.toLocaleString("id-ID")}</strong>
                   <time dateTime={collection.occurredAt.toISOString()}>
                     {collection.occurredAt.toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}
+                  </time>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className="pickup-history" aria-label="Tagihan">
+          <h2>Tagihan layanan</h2>
+          {billHistory.length === 0 ? (
+            <p className="session-copy">Belum ada tagihan layanan untuk pelanggan Anda.</p>
+          ) : (
+            <ul>
+              {billHistory.map((bill) => (
+                <li key={bill.id}>
+                  <strong>{bill.serviceName}</strong>
+                  <span>{bill.statusName} · Periode {bill.period}</span>
+                  <p>Rp{bill.amount.toLocaleString("id-ID")}</p>
+                  <time dateTime={bill.dueDate.toISOString()}>
+                    Jatuh tempo {bill.dueDate.toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })}
                   </time>
                 </li>
               ))}

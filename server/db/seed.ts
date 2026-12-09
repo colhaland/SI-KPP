@@ -9,6 +9,7 @@ import {
   userRoles,
   users,
   wasteTypes,
+  billStatuses,
 } from "./schema";
 import { initialPermissions, initialRoles } from "./seed-data";
 
@@ -29,6 +30,15 @@ async function main() {
 
   for (const [name, unit] of [["Plastik", "kg"], ["Kertas", "kg"], ["Logam", "kg"], ["Botol", "buah"]] as const) {
     await db.insert(wasteTypes).values({ name, unit }).onConflictDoNothing();
+  }
+
+  for (const [code, name] of [
+    ["unpaid", "Belum dibayar"],
+    ["paid", "Lunas"],
+    ["overdue", "Terlambat"],
+    ["cancelled", "Dibatalkan"],
+  ] as const) {
+    await db.insert(billStatuses).values({ code, name }).onConflictDoNothing();
   }
 
   const [superAdmin] = await db.select().from(roles).where(sql`${roles.name} = ${"Super Admin"}`);
