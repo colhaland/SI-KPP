@@ -43,6 +43,13 @@
       "when": 1796780088952,
       "tag": "0005_faithful_photon",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796781297561,
+      "tag": "0006_supreme_redwing",
+      "breakpoints": true
     }
   ]
 }

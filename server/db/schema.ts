@@ -110,6 +110,40 @@ export const customerQrScans = pgTable(
   ],
 );
 
+export const pickupStatuses = pgTable(
+  "pickup_statuses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: varchar("name", { length: 80 }).notNull(),
+    active: boolean("active").notNull().default(true),
+  },
+  (table) => [uniqueIndex("pickup_statuses_name_unique").on(table.name)],
+);
+
+export const pickups = pgTable(
+  "pickups",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    idempotencyKey: varchar("idempotency_key", { length: 64 }).notNull(),
+    customerId: uuid("customer_id").notNull().references(() => customers.id),
+    officerId: uuid("officer_id").notNull().references(() => users.id),
+    statusId: uuid("status_id").notNull().references(() => pickupStatuses.id),
+    customerCodeSnapshot: varchar("customer_code_snapshot", { length: 32 }).notNull(),
+    memberNameSnapshot: varchar("member_name_snapshot", { length: 120 }).notNull(),
+    addressSnapshot: text("address_snapshot").notNull(),
+    statusNameSnapshot: varchar("status_name_snapshot", { length: 80 }).notNull(),
+    note: text("note"),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    createdBy: uuid("created_by").notNull().references(() => users.id),
+  },
+  (table) => [
+    uniqueIndex("pickups_idempotency_key_unique").on(table.idempotencyKey),
+    index("pickups_officer_occurred_at_idx").on(table.officerId, table.occurredAt),
+    index("pickups_customer_occurred_at_idx").on(table.customerId, table.occurredAt),
+  ],
+);
+
 export const registrations = pgTable(
   "registrations",
   {

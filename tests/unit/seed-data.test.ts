@@ -3,6 +3,7 @@ import { initialPermissions, initialRoles } from "../../server/db/seed-data";
 import { signInSchema } from "../../modules/auth/schema";
 import { createRegistrationSchema } from "../../modules/registration/schema";
 import { hashQrToken } from "../../lib/customer-qr";
+import { createPickupSchema } from "../../modules/pickup/schema";
 
 describe("seed RBAC", () => {
   it("menyediakan role awal yang dirujuk spesifikasi", () => {
@@ -44,5 +45,19 @@ describe("seed RBAC", () => {
     const token = "SIKPP-uji-token-pelanggan";
     expect(hashQrToken(token)).toMatch(/^[a-f0-9]{64}$/);
     expect(hashQrToken(token)).not.toContain(token);
+  });
+
+  it("memvalidasi pencatatan pengangkutan", () => {
+    expect(createPickupSchema.safeParse({
+      idempotencyKey: "pickup-6e4e6a8d-7f09-4bb7",
+      customerCode: "P-123456789ABC",
+      statusId: "43a1dc71-8a3c-4bd0-9c4c-9a9eb0bd9521",
+      note: "Pengangkutan selesai",
+    }).success).toBe(true);
+    expect(createPickupSchema.safeParse({
+      idempotencyKey: "123",
+      customerCode: "",
+      statusId: "bukan-uuid",
+    }).success).toBe(false);
   });
 });

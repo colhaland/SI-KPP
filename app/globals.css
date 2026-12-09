@@ -230,6 +230,51 @@ body {
   width: min(360px, 100%);
 }
 
+.sign-in-form select {
+  width: 100%;
+  min-height: 48px;
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  padding: 0 var(--space-4);
+  font: inherit;
+}
+
+.pickup-history {
+  margin-top: var(--space-6);
+  border-top: var(--border-hairline) solid var(--color-border);
+  padding-top: var(--space-5);
+}
+
+.pickup-history h2 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-lg);
+}
+
+.pickup-history ul {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pickup-history li {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.pickup-history time,
+.pickup-history li span,
+.pickup-history li p {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
 .form-error {
   margin: var(--space-2, 0.5rem) 0 0;
   color: var(--color-error);

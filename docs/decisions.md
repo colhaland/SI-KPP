@@ -63,3 +63,11 @@
 **Alasan:** Library QR sudah ditetapkan oleh stack proyek dan pemisahan token dari identitas menjaga privasi serta memungkinkan pencabutan QR.
 
 **Dampak:** Paket `qrcode` dan `html5-qrcode` ditambahkan sebagai dependency stack yang telah disetujui. Tampilan warga hanya dapat membaca QR miliknya, sedangkan aksi QR petugas mensyaratkan permission operasional.
+
+## 2026-12-09 - Pengangkutan sampah berbasis transaksi
+
+**Keputusan:** Status pengangkutan disimpan sebagai data aktif di tabel `pickup_statuses` dan dipilih petugas berdasarkan data database. Setiap pencatatan menyimpan snapshot kode pelanggan, nama warga, alamat, nama status, petugas, waktu, dan idempotency key; pengiriman ulang mengembalikan pencatatan yang sama.
+
+**Alasan:** Snapshot mempertahankan riwayat meskipun data pelanggan atau konfigurasi berubah, sementara idempotency mencegah pencatatan ganda akibat koneksi terputus atau pengiriman ulang.
+
+**Dampak:** Pencatatan mensyaratkan permission `collection.create`, riwayat petugas tersedia di `/field`, dan riwayat warga tersedia di `/portal`. Data penting dicatat dalam transaksi database bersamaan dengan audit.
