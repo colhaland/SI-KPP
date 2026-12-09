@@ -216,6 +216,7 @@ test("Super Admin dapat masuk dengan kredensial awal", async ({ page }) => {
     expect(csv.startsWith("\uFEFF")).toBe(true);
     expect(csv).toContain('"Pengguna"');
   }
+
 });
 
 test("halaman konfigurasi dan ekspor audit menolak pengguna yang belum masuk", async ({ page, request }) => {
@@ -234,4 +235,8 @@ test("halaman konfigurasi dan ekspor audit menolak pengguna yang belum masuk", a
   expect(exportResponse.status()).toBe(401);
   const createExportResponse = await request.post("/api/audit/exports", { data: {} });
   expect(createExportResponse.status()).toBe(401);
+  const paymentProofResponse = await request.get(
+    "/api/payments/134c3cff-e5fd-48ad-bbc5-8ac76c529f2b/proof",
+  );
+  expect(paymentProofResponse.status()).toBe(401);
 });

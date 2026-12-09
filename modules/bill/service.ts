@@ -7,6 +7,8 @@ import {
   bills,
   customers,
   members,
+  paymentStatuses,
+  payments,
   serviceTariffs,
   serviceTypes,
 } from "../../server/db/schema";
@@ -161,8 +163,22 @@ export async function createBill(
       .limit(1);
     if (!service?.active) return { ok: false, error: { code: "SERVICE_MISSING", message: "Jenis layanan tidak ditemukan atau tidak aktif." } };
 
+    const periodKey = `${customer.id}:${service.id}:${input.period}`;
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${periodKey}))`);
+    const [duplicate] = await tx
+      .select({ id: bills.id })
+      .from(bills)
+      .where(and(
+        eq(bills.customerId, customer.id),
+        eq(bills.serviceTypeId, service.id),
+        eq(bills.period, input.period),
+      ))
+      .limit(1);
+    if (duplicate) {
+      return { ok: false, error: { code: "BILL_EXISTS", message: "Tagihan untuk pelanggan, layanan, dan periode tersebut sudah tersedia." } };
+    }
+
     const billDate = parseJakartaDate(`${input.period}-01`);
-    void billDate;
     const [tariff] = await tx
       .select({ amount: serviceTariffs.amount })
       .from(serviceTariffs)
@@ -224,35 +240,6 @@ export async function getBills() {
     .orderBy(desc(bills.createdAt));
 }
 
-export async function getMemberBills(userId: string) {
-  const [member] = await db
-    .select({ id: members.id })
-    .from(members)
-    .where(eq(members.userId, userId))
-    .limit(1);
-  if (!member) return [];
-  const [customer] = await db
-    .select({ id: customers.id })
-    .from(customers)
-    .where(eq(customers.memberId, member.id))
-    .limit(1);
-  if (!customer) return [];
-  return db
-    .select({
-      id: bills.id,
-      period: bills.period,
-      dueDate: bills.dueDate,
-      amount: bills.amountSnapshot,
-      serviceName: bills.serviceNameSnapshot,
-      statusName: bills.statusNameSnapshot,
-      statusCode: billStatuses.code,
-    })
-    .from(bills)
-    .innerJoin(billStatuses, eq(billStatuses.id, bills.statusId))
-    .where(eq(bills.customerId, customer.id))
-    .orderBy(desc(bills.createdAt));
-}
-
 export async function cancelBill(
   input: z.infer<typeof cancelBillSchema>,
   actorId: string,
@@ -277,6 +264,15 @@ export async function cancelBill(
     }
     if (bill.statusCode === "paid") {
       return { ok: false, error: { code: "BILL_PAID", message: "Tagihan yang sudah lunas tidak dapat dibatalkan." } };
+    }
+    const [pendingPayment] = await tx
+      .select({ id: payments.id })
+      .from(payments)
+      .innerJoin(paymentStatuses, eq(paymentStatuses.id, payments.statusId))
+      .where(and(eq(payments.billId, bill.id), eq(paymentStatuses.code, "pending")))
+      .limit(1);
+    if (pendingPayment) {
+      return { ok: false, error: { code: "BILL_PAYMENT_PENDING", message: "Tolak atau batalkan pembayaran yang menunggu verifikasi sebelum membatalkan tagihan." } };
     }
     const [cancelled] = await tx
       .select({ id: billStatuses.id, name: billStatuses.name })

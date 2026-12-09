@@ -28,3 +28,11 @@ export function getAuditExportFilePath(fileKey: string) {
 
   return resolve(getFileStorageRoot(), "audit-exports", fileKey);
 }
+
+export function getPaymentProofFilePath(fileKey: string) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(jpg|png|pdf)$/i.test(fileKey)) {
+    throw new Error("Kunci bukti pembayaran tidak valid.");
+  }
+
+  return resolve(getFileStorageRoot(), "payment-proofs", fileKey);
+}

@@ -1,6 +1,7 @@
 import {
   bigint,
   boolean,
+  check,
   index,
   integer,
   jsonb,
@@ -264,6 +265,52 @@ export const bills = pgTable(
     uniqueIndex("bills_idempotency_key_unique").on(table.idempotencyKey),
     uniqueIndex("bills_customer_service_period_unique").on(table.customerId, table.serviceTypeId, table.period),
     index("bills_customer_created_at_idx").on(table.customerId, table.createdAt),
+  ],
+);
+
+export const paymentStatuses = pgTable(
+  "payment_statuses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    code: varchar("code", { length: 40 }).notNull(),
+    name: varchar("name", { length: 40 }).notNull(),
+    active: boolean("active").notNull().default(true),
+  },
+  (table) => [
+    uniqueIndex("payment_statuses_name_unique").on(table.name),
+    uniqueIndex("payment_statuses_code_unique").on(table.code),
+  ],
+);
+
+export const payments = pgTable(
+  "payments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    idempotencyKey: varchar("idempotency_key", { length: 64 }).notNull(),
+    billId: uuid("bill_id").notNull().references(() => bills.id),
+    method: varchar("method", { length: 12, enum: ["cash", "transfer"] }).notNull(),
+    statusId: uuid("status_id").notNull().references(() => paymentStatuses.id),
+    billStatusBeforePaymentId: uuid("bill_status_before_payment_id").notNull().references(() => billStatuses.id),
+    billStatusBeforePaymentNameSnapshot: varchar("bill_status_before_payment_name_snapshot", { length: 40 }).notNull(),
+    amount: bigint("amount", { mode: "number" }).notNull(),
+    statusNameSnapshot: varchar("status_name_snapshot", { length: 40 }).notNull(),
+    reference: varchar("reference", { length: 120 }),
+    proofFileKey: varchar("proof_file_key", { length: 64 }),
+    proofMimeType: varchar("proof_mime_type", { length: 40 }),
+    reason: text("reason"),
+    verifiedBy: uuid("verified_by").references(() => users.id),
+    verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    cancelledBy: uuid("cancelled_by").references(() => users.id),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    createdBy: uuid("created_by").notNull().references(() => users.id),
+  },
+  (table) => [
+    uniqueIndex("payments_idempotency_key_unique").on(table.idempotencyKey),
+    uniqueIndex("payments_proof_file_key_unique").on(table.proofFileKey),
+    index("payments_bill_created_at_idx").on(table.billId, table.createdAt),
+    index("payments_status_created_at_idx").on(table.statusId, table.createdAt),
+    check("payments_amount_positive", sql`${table.amount} > 0`),
   ],
 );
 

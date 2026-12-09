@@ -44,7 +44,7 @@ services:
     ports:
       - "${APP_PORT:-3000}:3000"
     volumes:
-      - si_kpp_files:/var/lib/si-kpp/files:ro
+      - si_kpp_files:/var/lib/si-kpp/files
     depends_on:
       migrate:
         condition: service_completed_successfully

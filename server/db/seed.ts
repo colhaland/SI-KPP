@@ -3,6 +3,7 @@ import * as argon2 from "argon2";
 import { db } from "./client";
 import {
   permissions,
+  paymentStatuses,
   pickupStatuses,
   rolePermissions,
   roles,
@@ -39,6 +40,15 @@ async function main() {
     ["cancelled", "Dibatalkan"],
   ] as const) {
     await db.insert(billStatuses).values({ code, name }).onConflictDoNothing();
+  }
+
+  for (const [code, name] of [
+    ["pending", "Menunggu verifikasi"],
+    ["verified", "Terverifikasi"],
+    ["rejected", "Ditolak"],
+    ["cancelled", "Dibatalkan"],
+  ] as const) {
+    await db.insert(paymentStatuses).values({ code, name }).onConflictDoNothing();
   }
 
   const [superAdmin] = await db.select().from(roles).where(sql`${roles.name} = ${"Super Admin"}`);

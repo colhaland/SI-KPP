@@ -25,7 +25,9 @@ export async function createServiceTypeAction(formData: FormData): Promise<BillM
   if (!access.ok) return { ok: false, error: access.error };
   const parsed = createServiceTypeSchema.safeParse({ name: formData.get("name") });
   if (!parsed.success) return { ok: false, error: { code: "VALIDATION_ERROR", message: parsed.error.issues[0]?.message ?? "Jenis layanan tidak valid." } };
-  return createServiceType(parsed.data, access.userId);
+  const result = await createServiceType(parsed.data, access.userId);
+  if (result.ok) revalidatePath("/dashboard/bills");
+  return result;
 }
 
 export async function createServiceTariffAction(formData: FormData): Promise<BillManagementActionResult> {
@@ -37,7 +39,9 @@ export async function createServiceTariffAction(formData: FormData): Promise<Bil
     effectiveFrom: formData.get("effectiveFrom"),
   });
   if (!parsed.success) return { ok: false, error: { code: "VALIDATION_ERROR", message: parsed.error.issues[0]?.message ?? "Tarif tidak valid." } };
-  return createServiceTariff(parsed.data, access.userId);
+  const result = await createServiceTariff(parsed.data, access.userId);
+  if (result.ok) revalidatePath("/dashboard/bills");
+  return result;
 }
 
 export async function createBillAction(formData: FormData): Promise<BillActionResult> {

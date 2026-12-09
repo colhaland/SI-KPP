@@ -24,6 +24,7 @@ async function DashboardContent() {
     "waste.view",
     "finance.view",
     "finance.create",
+    "finance.verify",
   );
   if (!permission.ok) redirect("/sign-in");
 
@@ -55,7 +56,9 @@ async function DashboardContent() {
         {session.permissions.includes("waste.view") ? (
           <a className="text-link" href="/dashboard/waste-types">Jenis limbah dan tarif</a>
         ) : null}
-        {session.permissions.includes("finance.view") || session.permissions.includes("finance.create") ? (
+        {session.permissions.includes("finance.view") ||
+        session.permissions.includes("finance.create") ||
+        session.permissions.includes("finance.verify") ? (
           <a className="text-link" href="/dashboard/bills">Tagihan pelanggan</a>
         ) : null}
         <form action={signOutAction}>

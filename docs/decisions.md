@@ -87,3 +87,11 @@
 **Alasan:** Tarif berikutnya tidak boleh mengubah kewajiban lama, dan tagihan harus dapat dibatalkan tanpa menghapus transaksi.
 
 **Dampak:** Pembuatan layanan, tarif, dan tagihan mensyaratkan `finance.create`; pembacaan mensyaratkan `finance.view`. Riwayat tagihan ditampilkan kepada pemilik pelanggan di Portal Warga.
+
+## 2026-12-09 - Pembayaran lunas dan verifikasi transfer
+
+**Keputusan:** Pembayaran per tagihan harus melunasi seluruh nominal snapshot. Petugas/pengurus dengan `finance.create` dapat mencatat pembayaran tunai (langsung lunas) atau transfer (menunggu verifikasi); warga pemilik tagihan dapat mengirim laporan transfer dari Portal Warga. Transfer hanya mengubah tagihan menjadi lunas setelah pengurus dengan `finance.verify` menyetujui. Penolakan dan pembatalan memerlukan alasan, dan pembayaran tidak dihapus.
+
+**Alasan:** README mensyaratkan dukungan tunai dan transfer, serta melarang transfer dianggap diterima sebelum verifikasi. Pemilik proyek memilih pembayaran lunas dan pelaporan transfer warga untuk alur awal.
+
+**Dampak:** Riwayat pembayaran dan status disimpan di PostgreSQL dengan snapshot nominal/status dan audit dalam transaksi. Bukti transfer dibatasi 5 MiB, diperiksa berdasarkan signature JPEG/PNG/PDF, disimpan pada volume privat, dan hanya dapat diunduh oleh pemilik tagihan atau pengguna dengan permission keuangan. Server Action mengizinkan payload sampai 6 MiB agar unggahan valid dapat diproses.

@@ -5,7 +5,8 @@ import { getCustomerForMemberUser } from "../../modules/customer-qr/service";
 import { MemberQrCard } from "../../modules/customer-qr/member-qr-card";
 import { getMemberPickups } from "../../modules/pickup/service";
 import { getMemberCollections } from "../../modules/collection/service";
-import { getMemberBills } from "../../modules/bill/service";
+import { getMemberBillsWithPayments } from "../../modules/payment/queries";
+import { PaymentForm } from "../../modules/payment/payment-forms";
 
 export default async function PortalPage() {
   const session = await getCurrentSession();
@@ -13,7 +14,7 @@ export default async function PortalPage() {
   const customer = await getCustomerForMemberUser(session.user.id);
   const pickupHistory = await getMemberPickups(session.user.id);
   const collectionHistory = await getMemberCollections(session.user.id);
-  const billHistory = await getMemberBills(session.user.id);
+  const billHistory = await getMemberBillsWithPayments(session.user.id);
 
   return (
     <main className="session-shell">
@@ -62,17 +63,57 @@ export default async function PortalPage() {
         </section>
         <section className="pickup-history" aria-label="Tagihan">
           <h2>Tagihan layanan</h2>
-          {billHistory.length === 0 ? (
+          {billHistory.bills.length === 0 ? (
             <p className="session-copy">Belum ada tagihan layanan untuk pelanggan Anda.</p>
           ) : (
             <ul>
-              {billHistory.map((bill) => (
+              {billHistory.bills.map((bill) => {
+                const latestPayment = billHistory.payments.find((payment) => payment.billId === bill.id);
+                const paymentPending = latestPayment?.statusCode === "pending";
+                return (
                 <li key={bill.id}>
                   <strong>{bill.serviceName}</strong>
                   <span>{bill.statusName} · Periode {bill.period}</span>
                   <p>Rp{bill.amount.toLocaleString("id-ID")}</p>
                   <time dateTime={bill.dueDate.toISOString()}>
                     Jatuh tempo {bill.dueDate.toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })}
+                  </time>
+                  {bill.statusCode !== "paid" && bill.statusCode !== "cancelled" && !paymentPending ? (
+                    <>
+                      {latestPayment?.statusCode === "rejected" ? (
+                        <p className="form-error">Bukti transfer sebelumnya ditolak. Periksa riwayat pembayaran sebelum mengirim ulang.</p>
+                      ) : null}
+                      <PaymentForm
+                        billId={bill.id}
+                        method="transfer"
+                        submitter="resident"
+                        amount={bill.amount}
+                      />
+                    </>
+                  ) : null}
+                </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+        <section className="pickup-history" aria-label="Riwayat pembayaran">
+          <h2>Riwayat pembayaran</h2>
+          {billHistory.payments.length === 0 ? (
+            <p className="session-copy">Belum ada pembayaran yang tercatat untuk tagihan Anda.</p>
+          ) : (
+            <ul>
+              {billHistory.payments.map((payment) => (
+                <li key={payment.id}>
+                  <strong>{payment.serviceName} · Rp{payment.amount.toLocaleString("id-ID")}</strong>
+                  <span>{payment.method === "cash" ? "Tunai" : "Transfer"} · {payment.statusName} · Periode {payment.period}</span>
+                  {payment.reference ? <p>Referensi: {payment.reference}</p> : null}
+                  {payment.reason ? <p className="form-error">Catatan: {payment.reason}</p> : null}
+                  {payment.proofFileKey ? (
+                    <a className="text-link" href={`/api/payments/${payment.id}/proof`}>Lihat bukti transfer</a>
+                  ) : null}
+                  <time dateTime={payment.createdAt.toISOString()}>
+                    {payment.createdAt.toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}
                   </time>
                 </li>
               ))}
