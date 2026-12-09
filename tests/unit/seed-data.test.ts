@@ -4,6 +4,7 @@ import { signInSchema } from "../../modules/auth/schema";
 import { createRegistrationSchema } from "../../modules/registration/schema";
 import { hashQrToken } from "../../lib/customer-qr";
 import { createPickupSchema } from "../../modules/pickup/schema";
+import { createCollectionSchema, createWasteTariffSchema } from "../../modules/collection/schema";
 
 describe("seed RBAC", () => {
   it("menyediakan role awal yang dirujuk spesifikasi", () => {
@@ -59,5 +60,21 @@ describe("seed RBAC", () => {
       customerCode: "",
       statusId: "bukan-uuid",
     }).success).toBe(false);
+  });
+
+  it("memvalidasi pengumpulan limbah dan tarif snapshot", () => {
+    expect(createCollectionSchema.safeParse({
+      idempotencyKey: "collection-6e4e6a8d-7f09",
+      customerCode: "P-123456789ABC",
+      items: [{
+        wasteTypeId: "43a1dc71-8a3c-4bd0-9c4c-9a9eb0bd9521",
+        quantity: "2.500",
+      }],
+    }).success).toBe(true);
+    expect(createWasteTariffSchema.safeParse({
+      wasteTypeId: "43a1dc71-8a3c-4bd0-9c4c-9a9eb0bd9521",
+      pricePerUnit: "2500",
+      effectiveFrom: "2026-12-09T08:00",
+    }).success).toBe(true);
   });
 });

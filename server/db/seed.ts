@@ -1,7 +1,15 @@
 import { sql } from "drizzle-orm";
 import * as argon2 from "argon2";
 import { db } from "./client";
-import { permissions, pickupStatuses, rolePermissions, roles, userRoles, users } from "./schema";
+import {
+  permissions,
+  pickupStatuses,
+  rolePermissions,
+  roles,
+  userRoles,
+  users,
+  wasteTypes,
+} from "./schema";
 import { initialPermissions, initialRoles } from "./seed-data";
 
 async function main() {
@@ -17,6 +25,10 @@ async function main() {
 
   for (const name of ["Berhasil diangkut", "Tidak ada sampah", "Rumah kosong", "Tertunda", "Gagal"]) {
     await db.insert(pickupStatuses).values({ name }).onConflictDoNothing();
+  }
+
+  for (const [name, unit] of [["Plastik", "kg"], ["Kertas", "kg"], ["Logam", "kg"], ["Botol", "buah"]] as const) {
+    await db.insert(wasteTypes).values({ name, unit }).onConflictDoNothing();
   }
 
   const [superAdmin] = await db.select().from(roles).where(sql`${roles.name} = ${"Super Admin"}`);

@@ -21,6 +21,7 @@ async function DashboardContent() {
     "permission.manage",
     "user.manage",
     "member.approve",
+    "waste.view",
   );
   if (!permission.ok) redirect("/sign-in");
 
@@ -48,6 +49,9 @@ async function DashboardContent() {
         ) : null}
         {session.permissions.includes("member.approve") ? (
           <a className="text-link" href="/dashboard/registrations">Permohonan pendaftaran</a>
+        ) : null}
+        {session.permissions.includes("waste.view") ? (
+          <a className="text-link" href="/dashboard/waste-types">Jenis limbah dan tarif</a>
         ) : null}
         <form action={signOutAction}>
           <button className="primary-action sign-in-button" type="submit">Keluar</button>

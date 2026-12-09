@@ -71,3 +71,11 @@
 **Alasan:** Snapshot mempertahankan riwayat meskipun data pelanggan atau konfigurasi berubah, sementara idempotency mencegah pencatatan ganda akibat koneksi terputus atau pengiriman ulang.
 
 **Dampak:** Pencatatan mensyaratkan permission `collection.create`, riwayat petugas tersedia di `/field`, dan riwayat warga tersedia di `/portal`. Data penting dicatat dalam transaksi database bersamaan dengan audit.
+
+## 2026-12-09 - Kontribusi limbah berbasis snapshot tarif
+
+**Keputusan:** Jenis limbah dan satuannya disimpan sebagai data aktif; harga satuan memakai versi `effective_from` dan disimpan sebagai rupiah penuh `bigint`. Kuantitas disimpan sebagai `numeric(12,3)`, sedangkan tiap item pengumpulan menyimpan nama, satuan, kuantitas, harga, dan kontribusi snapshot.
+
+**Alasan:** Harga lama tidak boleh berubah oleh konfigurasi baru, dan kontribusi harus dihitung deterministik di server sebagai kuantitas dikalikan harga satuan.
+
+**Dampak:** Pengumpulan mensyaratkan permission `collection.create`; konfigurasi jenis limbah dan tarif dikelola oleh permission `waste.create` dan `waste.update`. Transaksi idempotent membuat collection dan collection_items dalam satu database transaction beserta audit.

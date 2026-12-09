@@ -1,8 +1,10 @@
 import {
+  bigint,
   boolean,
   index,
   integer,
   jsonb,
+  numeric,
   pgTable,
   text,
   timestamp,
@@ -142,6 +144,66 @@ export const pickups = pgTable(
     index("pickups_officer_occurred_at_idx").on(table.officerId, table.occurredAt),
     index("pickups_customer_occurred_at_idx").on(table.customerId, table.occurredAt),
   ],
+);
+
+export const wasteTypes = pgTable(
+  "waste_types",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: varchar("name", { length: 80 }).notNull(),
+    unit: varchar("unit", { length: 20 }).notNull(),
+    active: boolean("active").notNull().default(true),
+  },
+  (table) => [uniqueIndex("waste_types_name_unique").on(table.name)],
+);
+
+export const wasteTypeTariffs = pgTable(
+  "waste_type_tariffs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    wasteTypeId: uuid("waste_type_id").notNull().references(() => wasteTypes.id),
+    pricePerUnit: bigint("price_per_unit", { mode: "number" }).notNull(),
+    effectiveFrom: timestamp("effective_from", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    createdBy: uuid("created_by").notNull().references(() => users.id),
+  },
+  (table) => [
+    index("waste_type_tariffs_active_idx").on(table.wasteTypeId, table.effectiveFrom),
+  ],
+);
+
+export const collections = pgTable(
+  "collections",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    idempotencyKey: varchar("idempotency_key", { length: 64 }).notNull(),
+    customerId: uuid("customer_id").notNull().references(() => customers.id),
+    officerId: uuid("officer_id").notNull().references(() => users.id),
+    totalContribution: bigint("total_contribution", { mode: "number" }).notNull(),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    createdBy: uuid("created_by").notNull().references(() => users.id),
+  },
+  (table) => [
+    uniqueIndex("collections_idempotency_key_unique").on(table.idempotencyKey),
+    index("collections_customer_occurred_at_idx").on(table.customerId, table.occurredAt),
+    index("collections_officer_occurred_at_idx").on(table.officerId, table.occurredAt),
+  ],
+);
+
+export const collectionItems = pgTable(
+  "collection_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    collectionId: uuid("collection_id").notNull().references(() => collections.id),
+    wasteTypeId: uuid("waste_type_id").notNull().references(() => wasteTypes.id),
+    wasteNameSnapshot: varchar("waste_name_snapshot", { length: 80 }).notNull(),
+    unitSnapshot: varchar("unit_snapshot", { length: 20 }).notNull(),
+    quantity: numeric("quantity", { precision: 12, scale: 3 }).notNull(),
+    pricePerUnitSnapshot: bigint("price_per_unit_snapshot", { mode: "number" }).notNull(),
+    contribution: bigint("contribution", { mode: "number" }).notNull(),
+  },
+  (table) => [index("collection_items_collection_idx").on(table.collectionId)],
 );
 
 export const registrations = pgTable(

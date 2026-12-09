@@ -89,11 +89,15 @@ test("Super Admin dapat masuk dengan kredensial awal", async ({ page }) => {
   await page.getByLabel("Kode hasil pemindaian QR manual").fill("SIKPP-tidak-valid");
   await page.getByRole("button", { name: "Catat pemindaian manual" }).click();
   await expect(page.getByText("QR pelanggan tidak valid atau telah dinonaktifkan.", { exact: true })).toBeVisible();
-  await page.getByLabel("Kode pelanggan").fill("P-TIDAK-ADA");
+  await page.locator("#customerCode").fill("P-TIDAK-ADA");
   await page.getByLabel("Status pengangkutan").selectOption({ index: 1 });
   await page.getByRole("button", { name: "Catat pengangkutan" }).click();
   await expect(page.getByText("Kode pelanggan tidak ditemukan.", { exact: true })).toBeVisible();
 
+  await page.goto("/dashboard");
+  await page.getByRole("link", { name: "Jenis limbah dan tarif", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Jenis limbah dan tarif", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Plastik", exact: true })).toBeVisible();
   await page.goto("/dashboard");
   await page.getByRole("link", { name: "Pengguna", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Pengguna", exact: true })).toBeVisible();
